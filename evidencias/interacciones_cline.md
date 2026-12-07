@@ -340,3 +340,113 @@ Se actualizó `c:\Diego\LabControl\docs\matriz_actores.md` con las tres correcci
    - Se restauró el **Conflicto 6 (Desbloqueo Manual o Discrecional de Estudiantes Sancionados)**, dejando explícito que no existe bandera ni permiso manual de bloqueo/desbloqueo, sino evaluación automática por `ACT-SYS` (`RN-01`, `RN-08`) al devolver el equipo vencido o al cerrar administrativamente la incidencia (`incidents:resolve`).
 
 El documento `c:\Diego\LabControl\docs\matriz_actores.md` queda listo para tu revisión y aprobación antes de pasar a la **Fase 3**.
+
+Prompt Fase 3:
+
+Actúa como arquitecto de software para el proyecto académico LabControl (aplicación web para administrar el inventario y el préstamo de equipos en laboratorios universitarios, desarrollada por dos estudiantes con tiempo limitado).
+
+Antes de responder o proponer cualquier solución, lee completos los archivos `docs/ANALISIS_PROBLEMA.md` y `docs/matriz_actores.md` de este repositorio. Toda tu propuesta debe apegarse estrictamente a los requerimientos, roles, reglas de negocio y exclusiones ya aprobadas ahí, sin agregar funciones fuera del alcance.
+
+Con base en esos dos documentos, propón tres alternativas de arquitectura para desarrollar LabControl:
+- Arquitectura monolítica modular.
+- Arquitectura cliente-servidor organizada por capas.
+- Arquitectura basada en microservicios.
+
+Para cada alternativa describe:
+- Funcionamiento general.
+- Componentes principales.
+- Comunicación entre componentes.
+- Ventajas y desventajas.
+- Complejidad de implementación.
+- Posibilidades de crecimiento.
+- Necesidades de infraestructura.
+
+Finalmente, recomienda una arquitectura considerando que somos dos estudiantes con tiempo limitado para construir y demostrar el proyecto funcionando. Incluye un diagrama de la arquitectura recomendada utilizando Mermaid.
+
+No generes código, diseño de base de datos ni definas todavía el stack tecnológico completo (eso se verá en la Fase 4). Guarda esta propuesta únicamente en `docs/PROPUESTA_ARQUITECTURA.md` (sin crear copias en la raíz) y espera nuestra revisión antes de continuar.
+
+Respuesta cline:
+
+He completado la propuesta formal de arquitectura para **LabControl** conforme a las especificaciones y acotaciones fijadas en `docs/ANALISIS_PROBLEMA.md` y `docs/matriz_actores.md`.
+
+El documento ha sido creado y guardado **únicamente** en:
+`c:\Diego\LabControl\docs\PROPUESTA_ARQUITECTURA.md`
+
+---
+
+### Resumen de la Propuesta de Arquitectura
+
+El documento aborda en detalle las **tres alternativas arquitectónicas** solicitadas y fundamenta la selección óptima para un equipo de dos desarrolladores con tiempo limitado:
+
+1. **Arquitectura Monolítica Modular:**
+   - *Evaluación:* Alta viabilidad y simplicidad de despliegue, con control transaccional nativo directo en base de datos; sin embargo, acopla el renderizado de vistas en servidor con la lógica backend, lo que dificulta la creación de interfaces reactivas fluidas para la ventanilla del Encargado y restringe la independencia de desarrollo entre los dos integrantes del equipo.
+
+2. **Arquitectura Cliente-Servidor Organizada por Capas (RECOMENDADA):**
+   - *Evaluación:* Establece una separación física y conceptual clara entre el **Cliente Web Adaptable** (vistas reactivas por rol: Estudiante, Docente, Encargado, Administrador) y el **Servidor de Aplicación (API REST en 3 capas)**:
+     - **Capa 1 (Entrada / API):** Middlewares RBAC estrictos (`RNF-01`) que validan la sesión y permisos en backend antes de ejecutar cualquier acción.
+     - **Capa 2 (Negocio):** Servicios del dominio, máquina de estados finita de préstamos, bajas lógicas (`RN-07`) y el motor de reglas `ACT-SYS` (cálculo dinámico de vencimientos `RN-08` y bloqueo atómico de estudiantes `RN-01`).
+     - **Capa 3 (Acceso a Datos / Repositorios):** Repositorios desacoplados con manejo de **transacciones ACID atómicas** (`RNF-02`) para evitar condiciones de carrera en la reserva/aprobación concurrente de equipos.
+     - **Persistencia:** Base de datos relacional única centralizada para garantizar integridad referencial (`RNF-03`) y trazabilidad inmutable (`RNF-05`).
+   - *Justificación para 2 desarrolladores:* Permite definir el contrato de la API REST al inicio para paralelizar el desarrollo limpiamente (uno enfocado en las vistas adaptables y otro en los servicios y seguridad del backend).
+
+3. **Arquitectura Basada en Microservicios:**
+   - *Evaluación:* Se **descarta de forma categórica** por representar una sobreingeniería riesgosa. Quiebra la atomicidad relacional de la base de datos (requiriendo patrones complejos de transacciones distribuidas como Sagas para evitar la doble asignación de equipos) y añade una enorme sobrecarga operativa (orquestación, service discovery, brokers de mensajería) inviable para el tiempo disponible.
+
+---
+
+### Contenido del Documento `docs/PROPUESTA_ARQUITECTURA.md`
+- **Sección 1:** Introducción y criterios de evaluación técnica.
+- **Secciones 2, 3 y 4:** Análisis detallado de las 3 alternativas (funcionamiento, componentes, comunicación, ventajas/desventajas, complejidad, crecimiento e infraestructura).
+- **Sección 5:** Tabla comparativa sintética de las tres alternativas.
+- **Sección 6:** Selección de la **Arquitectura Cliente-Servidor Organizada por Capas**, su justificación detallada y el **diagrama arquitectónico completo en Mermaid**.
+- **Sección 7:** Lineamientos para la **Fase 4** (definición del stack tecnológico, contratos REST y diseño de base de datos relacional).
+
+*Sin código generado, sin esquemas de base de datos ni stack tecnológico prematuro.*  
+**En espera de tu revisión y aprobación para avanzar a la Fase 4.**
+
+Prompt de correcion:
+
+Revisamos `docs/PROPUESTA_ARQUITECTURA.md` y estamos de acuerdo con elegir la arquitectura cliente-servidor organizada por capas y con descartar los microservicios. Sin embargo, antes de aprobar esta fase, necesito que corrijas cuatro cosas que quedaron mal o adelantadas en el documento.
+
+Primero, en la explicación de la arquitectura monolítica modular (en su sección, en la tabla comparativa y en la justificación final) hay una confusión: pusiste que esta opción obliga a mezclar las pantallas con la lógica del servidor, pero eso no es correcto. Un monolito modular solo define cómo organizas el código del servidor por dentro en partes separadas (usuarios, inventario, préstamos y daños) y puede conectarse sin problema con una interfaz web independiente. Corrige esa parte y explica las ventajas y desventajas reales frente a la arquitectura por capas.
+
+Segundo, corrige tres detalles en el diagrama de la sección 6.3 para que coincida con las reglas del proyecto y se muestre bien: conecta el servicio de incidencias al manejador de transacciones, porque al reportar un daño en una devolución o al cerrar un reporte se deben actualizar varios datos al mismo tiempo para que nada quede a medias; separa el inicio de sesión para que no pase por los filtros de sesión activa y permisos, ya que el usuario entra ahí justamente antes de iniciar sesión; y encierra entre comillas dobles el texto que está dentro de la figura de la base de datos para evitar errores al dibujar el diagrama en Markdown.
+
+Tercero, ajusta la sección 7 porque incluiste tareas que todavía no corresponden, como el diseño de la base de datos y la definición de las rutas del sistema. Deja indicado que en la Fase 4 únicamente vamos a evaluar y seleccionar las tecnologías con las que vamos a construir el proyecto.
+
+Por último, agrega un apartado corto donde quede registrada nuestra decisión como equipo: aceptamos la arquitectura cliente-servidor organizada por capas porque, al ser dos integrantes, nos permite dividirnos el trabajo entre la parte visual y el servidor, revisar todos los permisos desde un solo lugar y trabajar con una única base de datos para evitar que un mismo equipo se asigne dos veces; y rechazamos los microservicios porque separar el sistema en varios programas independientes nos obligaría a resolver cómo se comunican entre sí y cómo mantener sus datos sincronizados, lo cual agrega demasiado trabajo innecesario para el alcance y el tiempo que tenemos.
+
+Actualiza únicamente `docs/PROPUESTA_ARQUITECTURA.md` sin generar código, diseños de base de datos ni lista de tecnologías todavía, y avísanos para revisarlo y pasar a la Fase 4.Revisamos `docs/PROPUESTA_ARQUITECTURA.md` y estamos de acuerdo con elegir la arquitectura cliente-servidor organizada por capas y con descartar los microservicios. Sin embargo, antes de aprobar esta fase, necesito que corrijas cuatro cosas que quedaron mal o adelantadas en el documento.
+
+Primero, en la explicación de la arquitectura monolítica modular (en su sección, en la tabla comparativa y en la justificación final) hay una confusión: pusiste que esta opción obliga a mezclar las pantallas con la lógica del servidor, pero eso no es correcto. Un monolito modular solo define cómo organizas el código del servidor por dentro en partes separadas (usuarios, inventario, préstamos y daños) y puede conectarse sin problema con una interfaz web independiente. Corrige esa parte y explica las ventajas y desventajas reales frente a la arquitectura por capas.
+
+Segundo, corrige tres detalles en el diagrama de la sección 6.3 para que coincida con las reglas del proyecto y se muestre bien: conecta el servicio de incidencias al manejador de transacciones, porque al reportar un daño en una devolución o al cerrar un reporte se deben actualizar varios datos al mismo tiempo para que nada quede a medias; separa el inicio de sesión para que no pase por los filtros de sesión activa y permisos, ya que el usuario entra ahí justamente antes de iniciar sesión; y encierra entre comillas dobles el texto que está dentro de la figura de la base de datos para evitar errores al dibujar el diagrama en Markdown.
+
+Tercero, ajusta la sección 7 porque incluiste tareas que todavía no corresponden, como el diseño de la base de datos y la definición de las rutas del sistema. Deja indicado que en la Fase 4 únicamente vamos a evaluar y seleccionar las tecnologías con las que vamos a construir el proyecto.
+
+Por último, agrega un apartado corto donde quede registrada nuestra decisión como equipo: aceptamos la arquitectura cliente-servidor organizada por capas porque, al ser dos integrantes, nos permite dividirnos el trabajo entre la parte visual y el servidor, revisar todos los permisos desde un solo lugar y trabajar con una única base de datos para evitar que un mismo equipo se asigne dos veces; y rechazamos los microservicios porque separar el sistema en varios programas independientes nos obligaría a resolver cómo se comunican entre sí y cómo mantener sus datos sincronizados, lo cual agrega demasiado trabajo innecesario para el alcance y el tiempo que tenemos.
+
+Actualiza únicamente `docs/PROPUESTA_ARQUITECTURA.md` sin generar código, diseños de base de datos ni lista de tecnologías todavía, y avísanos para revisarlo y pasar a la Fase 4.
+
+Respuesta cline:
+
+He actualizado y corregido exhaustivamente el documento `docs/PROPUESTA_ARQUITECTURA.md` incorporando cada uno de los puntos solicitados:
+
+1. **Aclaración sobre la Arquitectura Monolítica Modular:**
+   - Se corrigió la descripción en la Sección 2, en el cuadro comparativo (Sección 5) y en la justificación (Sección 6.2). Ahora se detalla con precisión que un monolito modular define la **organización interna del servidor por módulos verticales de dominio** (`Usuarios`, `Inventario`, `Préstamos` e `Incidencias`) y es totalmente compatible con una interfaz web independiente.
+   - Se contrastaron sus ventajas (despliegue único, latencia nula) y sus desventajas reales frente al modelo por capas (exigencia de diseño en fronteras internas y menor simplicidad para dividir responsabilidades técnicas transversales entre dos desarrolladores).
+
+2. **Correcciones en el Diagrama Mermaid (Sección 6.3):**
+   - **Conexión de Incidencias:** Se conectó el `Servicio de Incidencias` (`SRV_INC`) al `Manejador de Transacciones Atómicas` (`TX_MGR`) para garantizar que el reporte de daños en devoluciones y el cierre administrativo de incidencias actualicen múltiples entidades de forma consistente.
+   - **Separación del Inicio de Sesión:** Se separó la ruta de inicio de sesión (`Controlador Inicio de Sesión`) para que sea un acceso público que no atraviese los middlewares de sesión activa y permisos (`MW_AUTH` / `MW_RBAC`), reflejando correctamente que el usuario ingresa ahí antes de autenticarse.
+   - **Comillas dobles en Base de Datos:** Se encerró el texto del nodo de la base de datos entre comillas dobles (`DB[("Base de Datos Relacional Única<br>...")]`) para evitar errores de renderizado en Markdown.
+
+3. **Ajuste en la Sección 7 (Lineamientos para la Fase 4):**
+   - Se eliminaron las referencias adelantadas al diseño de base de datos y a la definición de rutas. Se acotó estrictamente a indicar que en la **Fase 4** el equipo se enfocará únicamente en **evaluar y seleccionar las tecnologías concretas** con las que se construirá el proyecto.
+
+4. **Incorporación del Registro de Decisión del Equipo (Sección 8):**
+   - Se añadió un apartado corto que registra formalmente la decisión tomada:
+     - **Aceptación de la arquitectura cliente-servidor en capas:** Permite dividir el trabajo entre la interfaz visual y el servidor, centralizar la validación de permisos (`RBAC`) y operar sobre una única base de datos para prevenir doble asignación.
+     - **Rechazo de microservicios:** Evita la sobreingeniería, la complejidad de red y la sincronización distribuida de datos innecesaria para el alcance y tiempo del proyecto.
+
+El documento `docs/PROPUESTA_ARQUITECTURA.md` se encuentra actualizado y listo para tu revisión final y aprobación para avanzar a la **Fase 4**.
