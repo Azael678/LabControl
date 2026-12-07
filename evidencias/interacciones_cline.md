@@ -193,3 +193,124 @@ He revisado tu análisis inicial de LabControl y necesito que apliques varios aj
 Sin embargo, debes corregir la asignación de roles para apegarla estrictamente a las responsabilidades reales del proyecto: el Estudiante solicita préstamos y consulta el estado de sus solicitudes; el Docente tiene la responsabilidad principal de autorizar o rechazar las solicitudes de los estudiantes, por lo que no debes delegar esa aprobación al Encargado; el Encargado de laboratorio se enfoca únicamente en registrar la entrega y recepción física de equipos y reportar daños; y el Administrador gestiona exclusivamente el catálogo de inventario (altas, bajas y ediciones) y las cuentas de usuario, eliminando la duplicidad de funciones de inventario entre el Administrador y el Encargado. Además, corrige la contradicción entre RN-04 y RF-10, ya que prohibiste que los encargados se auto-aprueben préstamos cuando ni siquiera tienen permiso para crear solicitudes.
 
 Por último, recorta la sobreingeniería para que el alcance sea viable dentro de un proyecto académico de tiempo limitado desarrollado por un máximo de dos personas. Elimina la gestión mixta de inventario por lotes y las devoluciones parciales para trabajar únicamente con equipos individuales; retira las reservas por ventanas horarias, las prórrogas, la expiración automática por tolerancia y los préstamos directos en ventanilla que se saltan la autorización del docente, dejando un flujo claro de solicitud, autorización, entrega y devolución con fecha compromiso y cálculo dinámico del estado vencido al consultar. Descarta también la estructura multi-sede, los horarios de laboratorio, el motor configurable de políticas y sanciones (sustitúyelo por una regla fija que bloquee nuevas solicitudes si el alumno tiene un préstamo vencido o un daño sin resolver), el envío de correos SMTP, la carga de archivos adjuntos (las observaciones serán solo texto) y la exportación a PDF o CSV. Cambia también los requerimientos no funcionales que en una entrega escolar no tenemos forma real de comprobar, en su lugar, enfócate en cosas que sí podamos demostrar durante las pruebas, como asegurar desde el servidor que ningún usuario logre ejecutar acciones que no le correspondan a su rol, cuidar que las relaciones entre las tablas de la base de datos impidan guardar información incompleta o rota, y verificar que todas las rutas del sistema respondan correctamente ante cada petición. Actualiza el documento con estas correcciones y guárdalo en `ANALISIS_PROBLEMA.md` sin generar código ni diagramas todavía para poder revisarlo y aprobarlo.
+
+Respuesta de cline:
+
+He aplicado todas las correcciones solicitadas sobre el borrador inicial, ajustando la especificación a un alcance realista, robusto y verificable para un proyecto académico desarrollado por un equipo de hasta dos personas.
+
+El documento completo ha sido generado y guardado en **`docs/ANALISIS_PROBLEMA.md`**.
+
+---
+
+### Resumen de los ajustes aplicados:
+
+1. **Reasignación y delimitación estricta de roles (RBAC):**
+   * **Estudiante (`ACT-04`):** Solicita préstamos de equipos individuales disponibles, define la fecha compromiso de devolución, puede cancelar antes de la entrega física y consulta el estado de sus solicitudes e historial personal.
+   * **Docente (`ACT-03`):** Responsable principal y exclusivo de autorizar o rechazar solicitudes de préstamo de estudiantes (con motivo obligatorio al rechazar). No gestiona inventario ni registra entregas físicas.
+   * **Encargado de Laboratorio (`ACT-02`):** Se enfoca únicamente en la ventanilla física: registrar la entrega física de solicitudes autorizadas, registrar la recepción/devolución y reportar daños en texto. Se eliminó toda duplicidad con el Administrador en la gestión del catálogo de inventario.
+   * **Administrador del Sistema (`ACT-01`):** Responsable exclusivo de la gestión de cuentas de usuario, catálogo de laboratorios, inventario de equipos individuales (altas, ediciones, bajas lógicas y cambios de estado administrativo) y cierre administrativo de incidencias por daño. No autoriza préstamos ni entrega equipos.
+
+2. **Corrección de contradicciones y flujo único:**
+   * Se corrigió la contradicción entre `RN-04` y `RF-10`: se eliminaron referencias a "auto-aprobaciones" indebidas, ya que los encargados no tienen permitido crear solicitudes.
+   * Se retiraron los préstamos directos en ventanilla que omitían la autorización docente. Todo préstamo sigue obligatoriamente el flujo: **Solicitud (Estudiante) → Autorización (Docente) → Entrega física (Encargado) → Devolución física (Encargado)**.
+
+3. **Eliminación de sobreingeniería:**
+   * **Inventario:** Se eliminó la gestión de consumibles, lotes y devoluciones parciales, enfocándose al 100% en **equipos individuales identificables** (con código o serie único).
+   * **Préstamos:** Se descartaron ventanas horarias de reserva, prórrogas/renovaciones y expiraciones automáticas por tolerancia de tiempo.
+   * **Vencimientos:** Se sustituyó cualquier tarea en segundo plano por el **cálculo dinámico del estado `Vencido` al momento de la consulta**, comparando la fecha/hora actual contra la fecha compromiso de devolución.
+   * **Políticas y sanciones:** Se eliminó el motor configurable y se implementó una **regla fija (`RN-01`)**: si el estudiante tiene al menos un préstamo vencido o un daño sin resolver, el sistema bloquea automáticamente la creación de nuevas solicitudes.
+   * **Infraestructura accesoria descartada:** Se descartó multi-sede, horarios de apertura/cierre de laboratorio, envío de correos SMTP, carga de archivos adjuntos (observaciones y reportes son únicamente en texto plano) y exportación a PDF/CSV.
+
+4. **Requerimientos No Funcionales demostrables en pruebas:**
+   * Se sustituyeron métricas de SLA o estrés empresarial no verificables por:
+     * **RNF-01 (RBAC en Servidor):** Control de acceso estricto en cada ruta/endpoint (validación de sesión y rol con códigos `401`/`403` y contraseñas hasheadas).
+     * **RNF-02 (Atomicidad y Concurrencia):** Transacciones atómicas en base de datos para evitar doble asignación de un mismo equipo.
+     * **RNF-03 (Integridad Referencial y Consistencia):** Restricciones de BD (llaves foráneas, restricciones de nulidad y unicidad) que impidan datos rotos o huérfanos, y baja lógica obligatoria para equipos con historial.
+     * **RNF-04 (Confiabilidad de Rutas y Manejo de Peticiones):** Códigos HTTP y respuestas controladas en todas las rutas ante datos inválidos, errores de validación (`400`/`422`) o rutas inexistentes (`404`), sin caídas del servidor.
+     * **RNF-05 (Trazabilidad e Inmutabilidad):** Prohibición de borrado físico de préstamos e incidencias concluidas con registro inmutable de actor y marca temporal.
+     * **RNF-06 (Usabilidad Web Adaptable):** Interfaz web responsive verificable en navegadores modernos de escritorio y móvil.
+
+5. **Conservación de aciertos previos:**
+   * Se mantuvieron las exclusiones de la sección 5.2.
+   * Se conservó la **baja lógica** (`RN-07`) para activos con historial.
+   * Se conservó el **cambio automático a estado `Dañado`** (`RN-06`) ante reportes de daño en devolución.
+
+---
+
+El documento no incluye código ni diagramas y queda a la espera de su revisión. **Quedo atento a su aprobación para continuar con la Fase 2: Matriz de Actores.**
+
+Prompt 2, Desarrollar matriz de actores:
+
+Con base en el análisis del problema que realizaste, construye una matriz de actores y responsabilidades.
+Identifica los actores principales y secundarios, sus responsabilidades, las operaciones que pueden realizar y los permisos que
+necesitan.
+Posteriormente, genera una matriz que relacione los actores con los módulos funcionales del sistema.
+Finalmente, identifica posibles conflictos de permisos o responsabilidades que debamos resolver antes del diseño de la arquitectura.
+Guarda el resultado en un archivo denominado matriz_actores.md. ¿Faltan actores?
+¿Existen responsabilidades duplicadas?
+¿Un alumno puede modificar una incidencia de otro alumno?
+¿Quién puede cerrar una incidencia?
+¿Qué operaciones requieren autorización?
+
+Respuesta de cline:
+
+He finalizado la construcción de la **Matriz de Actores y Responsabilidades**, integrando el análisis de permisos, módulos funcionales y resolución de conflictos. El resultado ha sido guardado en el archivo **`matriz_actores.md`** (y una copia en `docs/matriz_actores.md` para mantener la organización del proyecto).
+
+A continuación, presento las respuestas directas a sus interrogantes basadas en el diseño propuesto:
+
+### 1. ¿Faltan actores?
+**No.** Para un MVP académico desarrollado por dos personas, los cuatro actores definidos (**Administrador, Encargado, Docente y Estudiante**) cubren satisfactoriamente el ciclo de vida del préstamo. Se incluyó un actor secundario, el **Sistema (ACT-SYS)**, para gestionar reglas automáticas como el cálculo de vencimientos y la atomicidad transaccional.
+
+### 2. ¿Existen responsabilidades duplicadas?
+**No.** Se aplicó una segregación estricta de funciones:
+* **Inventario:** Solo el Administrador.
+* **Solicitud:** Solo el Estudiante.
+* **Autorización Académica:** Solo el Docente.
+* **Entrega/Recepción Física:** Solo el Encargado.
+* **Cierre de Incidencias:** Solo el Administrador.
+
+### 3. ¿Un alumno puede modificar una incidencia de otro alumno?
+**No, bajo ninguna circunstancia.** El Estudiante solo tiene permiso de **lectura** (`incidents:read_own`) sobre sus propios reportes para conocer el motivo de su bloqueo. Los permisos de creación están restringidos al Encargado y los de resolución al Administrador.
+
+### 4. ¿Quién puede cerrar una incidencia?
+**Únicamente el Administrador del Sistema (`ACT-01`).** El Encargado detecta y reporta el daño (abre la incidencia), pero solo el Administrador puede registrar la resolución técnica o administrativa y levantar el bloqueo asociado al estudiante.
+
+### 5. ¿Qué operaciones requieren autorización?
+Las operaciones críticas que actúan como "llaves" del flujo son:
+1. **Solicitud de Préstamo:** Requiere autorización del **Docente**.
+2. **Entrega de Equipo:** Requiere validación física del **Encargado** (solo si está aprobada).
+3. **Baja de Activos o Cambio a Mantenimiento:** Requiere registro del **Administrador**.
+4. **Cierre de Incidencias:** Requiere resolución del **Administrador**.
+
+---
+
+**Entregables generados:**
+1.  **`docs/ANALISIS_PROBLEMA.md`**: Análisis de sistemas corregido y acotado.
+2.  **`matriz_actores.md`**: Matriz completa de roles, permisos, módulos y conflictos.
+
+**Siguientes Pasos:**
+Quedo a la espera de su aprobación para proceder con la **Fase 3: Diseño Arquitectónico y Modelo de Datos (Esquema de Base de Datos)**.
+
+Prompt de correcion:
+
+Antes de aprobar el documento docs/matriz_actores.md, necesito que hagas unos cambios y borres el archivo repetido matriz_actores.md que quedó en la carpeta principal, para trabajar únicamente con el que está dentro de docs.
+
+Primero, quita esa regla de que el Docente solo ve solicitudes según sus materias o asignaturas, porque quedamos en que el sistema no va a manejar materias ni horarios. En su lugar, déjalo más sencillo: que el Estudiante elija a qué Docente le manda su solicitud y que cada Docente vea únicamente las solicitudes que le enviaron. También hay que resolver qué pasa si un alumno nunca pasa a recoger un equipo que ya le aprobaron, porque así como está el equipo se quedaría atrapado como reservado para siempre; para evitarlo, dale permiso al Encargado de Laboratorio de cancelar esas solicitudes aprobadas que nadie recogió y volver a dejar el equipo disponible.
+
+Por otro lado, corrige los permisos del Estudiante sobre el inventario para que pueda consultar todos los equipos en modo de solo lectura y no solo los disponibles; así coincide con el requisito RF-05 y el alumno puede saber si algo está ocupado o libre. Además, deja claro que el Encargado solo levanta reportes de daño cuando detecta un problema al recibir un equipo de un préstamo, mientras que cualquier daño encontrado fuera de un préstamo lo atiende directamente el Administrador cambiando el estado del equipo.
+
+Por último, borra las direcciones de ejemplo como /api/... que pusiste en la sección de conflictos, ya que todavía no elegimos cómo se va a construir el sistema ni su arquitectura, y corrige la nota del final para que diga que la Fase 3 trata únicamente de proponer y elegir la arquitectura, todavía sin diseñar la base de datos. Actualiza docs/matriz_actores.md con estos cambios y espera a que lo revise antes de aprobarlo.
+
+Respuesta de cline:
+
+He aplicado todas las correcciones solicitadas en el documento ubicado exclusivamente en **`docs/matriz_actores.md`** y he eliminado el archivo duplicado de la carpeta principal (`matriz_actores.md`).
+
+### Resumen de los cambios aplicados:
+1. **Flujo de Solicitudes y Docentes:** Se eliminó la dependencia de materias/asignaturas y horarios. Ahora el **Estudiante** elige explícitamente a qué **Docente** dirige su solicitud, y cada Docente visualiza únicamente las solicitudes que le fueron dirigidas directamente.
+2. **Equipos "Atrapados" en Reserva:** Se incorporó la facultad explícita para el **Encargado de Laboratorio** de cancelar solicitudes aprobadas que no fueron reclamadas por el estudiante, devolviendo el equipo al estado `Disponible`.
+3. **Permisos de Inventario para el Estudiante:** Se actualizó el permiso del Estudiante para consultar **todo el catálogo de equipos** en modo de lectura (todos los estados operativos), cumpliendo con el requisito `RF-05` para conocer la disponibilidad real.
+4. **Delimitación de Reportes de Daños:** Se clarificó que el **Encargado** solo reporta daños durante la recepción física de un préstamo en ventanilla, mientras que cualquier anomalía o daño detectado fuera de un préstamo es atendido y registrado directamente por el **Administrador**.
+5. **Supresión de rutas técnicas:** Se eliminaron las rutas o endpoints con formato `/api/...` de la sección de conflictos, manteniendo el enfoque conceptual de arquitectura.
+6. **Actualización de la Fase 3:** Se corrigió la nota final del documento para indicar que la Fase 3 trata únicamente sobre proponer y seleccionar la arquitectura del sistema, **todavía sin diseñar la base de datos**.
+
+El documento se encuentra en orden en `docs/matriz_actores.md` y queda a la espera de su aprobación para avanzar a la **Fase 3: Propuesta y Selección de la Arquitectura del Sistema**.
