@@ -745,3 +745,109 @@ Todas las correcciones solicitadas han sido aplicadas a `docs/PROPUESTA_STACK.md
 No se generó código ejecutable ni se diseñaron tablas de base de datos. El documento permanece únicamente en `docs/PROPUESTA_STACK.md`.
 
 La Fase 4 está completa y lista para su aprobación final. Quedo a la espera de su señal para proceder con el diseño de la base de datos y la implementación.
+
+Face 5 Prompt:
+
+Estamos desarrollando el proyecto LabControl entre dos personas. Ya revisamos y aprobamos el análisis, la matriz de actores, la arquitectura y las tecnologías que vamos a usar.
+
+antes de responder o crear cualquier archivo lee completos estos cuatro documentos para que tengas todo el contexto exacto del proyecto:
+- `docs/ANALISIS_PROBLEMA.md`
+- `docs/matriz_actores.md`
+- `docs/PROPUESTA_ARQUITECTURA.md`
+- `docs/PROPUESTA_STACK.md`
+
+Respetando todas las reglas, los cuatro roles, las cosas que dejamos fuera del alcance y las tecnologías ya aprobadas en esos archivos, necesito que armes un plan de actuación realista y detallado para desarrollar LabControl.
+
+Divide el desarrollo en fases y tareas específicas siguiendo este orden:
+1. Preparación inicial del entorno y la base de datos (incluyendo las reglas para impedir que un mismo equipo se aparte o preste dos veces al mismo tiempo, y unos datos iniciales de prueba para poder iniciar sesión con los cuatro roles).
+2. Desarrollo del servidor organizado por capas. Ten cuidado de que en las rutas protegidas el orden de revisión sea primero comprobar la sesión y que la cuenta siga activa en la base de datos, después verificar si el rol tiene permiso y al final validar que los datos que llegan vengan bien.
+3. Desarrollo de las pantallas web para los cuatro roles.
+4. Integración completa, pruebas prácticas de funcionamiento, permisos y concurrencia, y validación final con Docker.
+
+Para cada tarea indica obligatoriamente:
+- Identificador (por ejemplo, T-01).
+- Descripción clara de lo que se va a hacer.
+- Archivos exactos que deberán crearse o modificarse.
+- Dependencias con otras tareas.
+- Resultado esperado.
+- Criterios claros para considerar terminada la tarea.
+- Pruebas prácticas que debemos hacer para comprobarla (que sean demostrables y realistas para dos personas, sin agregar herramientas ni procesos innecesarios).
+
+Guarda el documento únicamente en `docs/PLAN_DESARROLLO.md` (sin crear copias en la carpeta principal). No ejecutes todavía ninguna tarea ni generes código, configuraciones ni tablas de base de datos; primero necesitamos revisar y aprobar el plan.Estamos desarrollando el proyecto LabControl entre dos personas. Ya revisamos y aprobamos el análisis, la matriz de actores, la arquitectura y las tecnologías que vamos a usar.
+
+antes de responder o crear cualquier archivo lee completos estos cuatro documentos para que tengas todo el contexto exacto del proyecto:
+- `docs/ANALISIS_PROBLEMA.md`
+- `docs/matriz_actores.md`
+- `docs/PROPUESTA_ARQUITECTURA.md`
+- `docs/PROPUESTA_STACK.md`
+
+Respetando todas las reglas, los cuatro roles, las cosas que dejamos fuera del alcance y las tecnologías ya aprobadas en esos archivos, necesito que armes un plan de actuación realista y detallado para desarrollar LabControl.
+
+Divide el desarrollo en fases y tareas específicas siguiendo este orden:
+1. Preparación inicial del entorno y la base de datos (incluyendo las reglas para impedir que un mismo equipo se aparte o preste dos veces al mismo tiempo, y unos datos iniciales de prueba para poder iniciar sesión con los cuatro roles).
+2. Desarrollo del servidor organizado por capas. Ten cuidado de que en las rutas protegidas el orden de revisión sea primero comprobar la sesión y que la cuenta siga activa en la base de datos, después verificar si el rol tiene permiso y al final validar que los datos que llegan vengan bien.
+3. Desarrollo de las pantallas web para los cuatro roles.
+4. Integración completa, pruebas prácticas de funcionamiento, permisos y concurrencia, y validación final con Docker.
+
+Para cada tarea indica obligatoriamente:
+- Identificador (por ejemplo, T-01).
+- Descripción clara de lo que se va a hacer.
+- Archivos exactos que deberán crearse o modificarse.
+- Dependencias con otras tareas.
+- Resultado esperado.
+- Criterios claros para considerar terminada la tarea.
+- Pruebas prácticas que debemos hacer para comprobarla (que sean demostrables y realistas para dos personas, sin agregar herramientas ni procesos innecesarios).
+
+Guarda el documento únicamente en `docs/PLAN_DESARROLLO.md` (sin crear copias en la carpeta principal). No ejecutes todavía ninguna tarea ni generes código, configuraciones ni tablas de base de datos; primero necesitamos revisar y aprobar el plan.
+
+Respuesta cline:
+
+El documento `docs/PLAN_DESARROLLO.md` se ha creado completamente con las 24 tareas organizadas en 4 fases. Aquí tienes un resumen de lo que contiene:
+
+## Resumen del Plan de Desarrollo
+
+### **FASE 1 — Preparación Inicial del Entorno y la Base de Datos** (T-01 a T-04)
+- **T-01**: Estructura monorepo + Docker Compose base
+- **T-02**: Esquema Prisma completo con modelos, enums, índices parciales únicos (para `RN-02`/`RNF-02`), constraints FK/UNIQUE/CHECK
+- **T-03**: Seed con 4 usuarios (uno por rol), 2 laboratorios, 6-8 equipos, contraseñas Bcrypt
+- **T-04**: Docker Compose con migración automática + seed al arrancar
+
+### **FASE 2 — Backend Organizado por Capas** (T-05 a T-14)
+- **T-05**: Capa 1 - Auth (Login JWT, MW_AUTH verifica BD en cada request, MW_RBAC con mapa exacto de `matriz_actores.md`, Zod base)
+- **T-06**: Capa 3 - Repositorios Prisma + TransactionManager con `SELECT ... FOR UPDATE` para `RNF-02`
+- **T-07**: Capa 2 - Servicios Usuarios/Catálogo (CRUD con RBAC, baja lógica RN-07)
+- **T-08**: Motor ACT-SYS (cálculo dinámico vencimientos RN-08, bloqueo estudiante RN-01)
+- **T-09**: Capa 2 - Servicios Solicitudes/Préstamos (máquina de estados finitos, transacciones atómicas, concurrencia)
+- **T-10**: Capa 2 - Servicio Incidencias (reporte en devolución + cierre Admin)
+- **T-11**: Capa 1 - Consultas/Historial por rol (RF-15)
+- **T-12**: Manejo global errores (400 Zod, 409 UNIQUE/Concurrencia, 401/403, 500, requestId)
+- **T-13**: Tests integración automatizados (supertest, flujo completo, concurrencia, RBAC)
+- **T-14**: Validación manual concurrencia/reglas con 2 personas (escritorio)
+
+### **FASE 3 — Frontend para 4 Roles** (T-15 a T-20)
+- **T-15**: Setup React + Axios + AuthContext + React Query + Router + UI base
+- **T-16**: Pantallas Admin (catálogo, usuarios, incidencias, historial global)
+- **T-17**: Pantallas Encargado (ventanilla: entrega, devolución ±daño, cancelar no reclamadas)
+- **T-18**: Pantallas Docente (autorizar/rechazar con motivo, historial)
+- **T-19**: Pantallas Estudiante (catálogo, solicitud, dashboard con bloqueo, cancelar, historial)
+- **T-20**: Pulido transversal (responsive, a11y, toasts, loading, manejo 401/403/409/400)
+
+### **FASE 4 — Integración y Validación Final** (T-21 a T-24)
+- **T-21**: Docker Compose producción (multi-stage, healthchecks, nginx SPA)
+- **T-22**: Pruebas E2E manuales completas (checklist 11 pasos con 4 roles)
+- **T-23**: Pruebas carga ligera (100 requests concurrentes, verifica serialización)
+- **T-24**: Matriz trazabilidad + README final + verificación ausencias (scope excluido)
+
+---
+
+### Características clave respetadas:
+✅ **Orden de validación en rutas protegidas**: MW_AUTH (sesión + BD activa) → MW_RBAC (permiso rol) → Zod (datos)  
+✅ **Reglas de concurrencia**: `SELECT ... FOR UPDATE` + índices parciales únicos en PostgreSQL  
+✅ **Bloqueo dinámico RN-01/RN-08**: Calculado en consulta, sin banderas ni jobs  
+✅ **Baja lógica RN-07**: Equipos con historial solo `DadoDeBaja`, nunca borrado físico  
+✅ **4 roles estrictos**: Sin solapamiento (matriz actores)  
+✅ **Stack aprobado**: Node/Express/TS/Zod, PostgreSQL, Prisma, React/Vite/TS/Tailwind, JWT+Bcrypt, Docker Compose  
+✅ **Fuera de alcance**: Sin email, PDF, RFID, lotes, móvil nativo, pagos, multi-sede  
+✅ **Pruebas realistas 2 personas**: Navegador, curl/Postman, Docker, logs - sin herramientas extra  
+
+El documento está listo en `docs/PLAN_DESARROLLO.md` para su revisión y aprobación. **No se ha ejecutado ningún código ni generado configuraciones/tablas** — solo el plan.
