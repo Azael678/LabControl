@@ -314,3 +314,29 @@ He aplicado todas las correcciones solicitadas en el documento ubicado exclusiva
 6. **Actualización de la Fase 3:** Se corrigió la nota final del documento para indicar que la Fase 3 trata únicamente sobre proponer y seleccionar la arquitectura del sistema, **todavía sin diseñar la base de datos**.
 
 El documento se encuentra en orden en `docs/matriz_actores.md` y queda a la espera de su aprobación para avanzar a la **Fase 3: Propuesta y Selección de la Arquitectura del Sistema**.
+
+Prompt de correcion:
+ analiza el archivo matriz_actoresmatriz_actores.md que se encuntre en la carpeta informes. Ya quedó mucho mejor docs/matriz_actores.md, pero antes de aprobarlo necesito que corrijas tres detalles que quedaron inconsistentes al resumir el documento. Primero, revisa la tabla de la sección 3 porque dejaste bloqueados algunos accesos que sí hacen falta para que el flujo funcione: en el reporte de daños durante la recepción, el Administrador necesita consultar todos los reportes para poder atenderlos y el Estudiante debe poder ver los suyos para saber por qué está bloqueado; de la misma forma, en la fila de solicitudes, el Encargado necesita ver las solicitudes aprobadas de su laboratorio para saber qué entregar y el Docente debe poder consultar las que le enviaron para autorizarlas.
+
+Segundo, en la sección 2 quita el permiso general items:* del Administrador, ya que ese comodín da a entender que puede borrar equipos por completo y eso choca con la regla RN-07 de que los equipos con historial solo se dan de baja sin borrarse; en su lugar, escribe de forma clara las acciones exactas que puede hacer sobre el inventario (como crear, editar, consultar y dar de baja lógica). Por último, en la sección 4 vuelve a agregar los dos conflictos importantes que quitaste de la versión anterior: el problema de que dos docentes intenten aprobar al mismo tiempo el préstamo del mismo equipo, y la restricción de que nadie puede quitar manualmente el bloqueo de un estudiante, ya que este se activa y se quita automáticamente según tenga préstamos vencidos o daños sin resolver. Actualiza docs/matriz_actores.md con estos cambios y avísame para aprobarlo y pasar a la Fase 3.
+
+Repuesta de cline:
+
+Se actualizó `c:\Diego\LabControl\docs\matriz_actores.md` con las tres correcciones solicitadas, manteniendo coherencia con `c:\Diego\LabControl\docs\ANALISIS_PROBLEMA.md` (nota: el archivo `informes/matriz_actoresmatriz_actores.md` no existe actualmente en el repositorio —en `c:\Diego\LabControl\docs\informes` solo está `.gitkeep`—, por lo que se consultó la versión previa en el historial de Git `165fe5d7:docs/matriz_actores.md` para recuperar los conflictos originales).
+
+### Resumen de cambios aplicados en `c:\Diego\LabControl\docs\matriz_actores.md`
+
+1. **Sección 3 (`Matriz de Actores vs. Módulos Funcionales del Sistema`):**
+   - **M5: Reporte de Daños (En Recepción):** se habilitó `R [Todo]` para el **Administrador (`ACT-01`)** (para consultar y atender todos los reportes) y `R [Propio]` para el **Estudiante (`ACT-04`)** (para consultar sus propios reportes y conocer el motivo de su bloqueo).
+   - **M3: Solicitudes (Creación y Consulta):** se habilitó `R [Aprobadas / Lab]` para el **Encargado de Laboratorio (`ACT-02`)** y `R [Dirigidas]` para el **Docente (`ACT-03`)**.
+   - Se agregó la leyenda de convenciones indicando que **D** en inventario corresponde a baja lógica sin borrado físico (`RN-07`) y se ajustó `M2: Catálogo de Inventario` del Administrador a `C, R, U, D [Baja lógica]`.
+
+2. **Sección 2 (`Matriz Detallada de Actores, Responsabilidades, Operaciones y Permisos`):**
+   - Se eliminó el comodín `items:*` del **Administrador (`ACT-01`)** y se reemplazó por permisos explícitos de inventario: `items:create`, `items:read_all`, `items:update`, `items:status_admin` e `items:delete_logic`, detallando en sus operaciones permitidas que puede crear, consultar, editar datos técnicos, cambiar estado administrativo (mantenimiento) y dar de baja lógica (`Dado de Baja`), y añadiendo en restricciones que no puede eliminar físicamente equipos con historial (`RN-07`).
+   - Se alinearon los permisos de consulta de la Sección 2 con la Sección 3 (`incidents:read_all` en `ACT-01`, `requests:read_approved_lab` en `ACT-02` e `incidents:read_own` en `ACT-04`).
+
+3. **Sección 4 (`Análisis de Conflictos Potenciales y Resolución`):**
+   - Se restauró el **Conflicto 5 (Aprobación Concurrente sobre un Mismo Equipo — Condición de Carrera)**, resolviéndolo mediante transacción atómica en base de datos y bloqueo sobre el registro del equipo conforme a `RNF-02`.
+   - Se restauró el **Conflicto 6 (Desbloqueo Manual o Discrecional de Estudiantes Sancionados)**, dejando explícito que no existe bandera ni permiso manual de bloqueo/desbloqueo, sino evaluación automática por `ACT-SYS` (`RN-01`, `RN-08`) al devolver el equipo vencido o al cerrar administrativamente la incidencia (`incidents:resolve`).
+
+El documento `c:\Diego\LabControl\docs\matriz_actores.md` queda listo para tu revisión y aprobación antes de pasar a la **Fase 3**.

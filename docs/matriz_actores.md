@@ -31,24 +31,26 @@ El modelo de control de acceso basado en roles (**RBAC**) de LabControl se funda
 
 | Actor | Responsabilidad Principal | Operaciones Permitidas | Permisos Requeridos (Nivel RBAC Servidor) | Restricciones de Ámbito y Seguridad |
 | :--- | :--- | :--- | :--- | :--- |
-| **ACT-01**<br>Administrador | Gobernanza institucional, control de usuarios y catálogo de inventario | • Registrar, editar y cambiar estado de cuentas de usuario.<br>• Crear y editar laboratorios.<br>• Gestionar catálogo de equipos (altas, ediciones, bajas lógicas).<br>• Registrar daños o fallas detectados fuera de un proceso de préstamo (mantenimiento/baja).<br>• Resolver técnica y administrativamente las incidencias de daño vinculadas a préstamos y cerrarlas.<br>• Consultar historial global transversal. | `users:*`<br>`labs:*`<br>`items:*`<br>`incidents:resolve`<br>`history:read_all` | • No puede solicitar préstamos.<br>• No puede autorizar solicitudes.<br>• No puede registrar entregas ni devoluciones físicas en ventanilla. |
-| **ACT-02**<br>Encargado de Laboratorio | Custodia física de ventanilla y control de entregas/recepciones | • Registrar la entrega física de un equipo aprobado.<br>• Registrar la devolución física completa y reportar daños detectados en ese momento.<br>• Cancelar solicitudes aprobadas que no fueron recogidas por el estudiante.<br>• Consultar listado de equipos y su estado en su laboratorio asignado.<br>• Consultar préstamos activos y devoluciones pendientes. | `loans:deliver`<br>`loans:return`<br>`requests:cancel_approved`<br>`incidents:create`<br>`items:read_lab` | • No gestiona el catálogo (altas/ediciones).<br>• No puede crear solicitudes ni autorizarlas.<br>• No puede resolver ni cerrar incidencias. |
+| **ACT-01**<br>Administrador | Gobernanza institucional, control de usuarios y catálogo de inventario | • Registrar, editar y cambiar estado de cuentas de usuario.<br>• Crear y editar laboratorios.<br>• Gestionar catálogo de equipos: crear, consultar, editar datos técnicos, cambiar estado administrativo (mantenimiento) y dar de baja lógica (`Dado de Baja`).<br>• Registrar daños o fallas detectados fuera de un proceso de préstamo (mantenimiento/baja).<br>• Consultar todos los reportes de daño y resolver técnica y administrativamente las incidencias para cerrarlas.<br>• Consultar historial global transversal. | `users:*`<br>`labs:*`<br>`items:create`<br>`items:read_all`<br>`items:update`<br>`items:status_admin`<br>`items:delete_logic`<br>`incidents:read_all`<br>`incidents:resolve`<br>`history:read_all` | • No puede eliminar físicamente equipos con historial (`RN-07`).<br>• No puede solicitar préstamos.<br>• No puede autorizar solicitudes.<br>• No puede registrar entregas ni devoluciones físicas en ventanilla. |
+| **ACT-02**<br>Encargado de Laboratorio | Custodia física de ventanilla y control de entregas/recepciones | • Consultar solicitudes aprobadas de su laboratorio pendientes de entrega.<br>• Registrar la entrega física de un equipo aprobado.<br>• Registrar la devolución física completa y reportar daños detectados en ese momento.<br>• Cancelar solicitudes aprobadas que no fueron recogidas por el estudiante.<br>• Consultar listado de equipos y su estado en su laboratorio asignado.<br>• Consultar préstamos activos y devoluciones pendientes. | `requests:read_approved_lab`<br>`loans:deliver`<br>`loans:return`<br>`requests:cancel_approved`<br>`incidents:create`<br>`items:read_lab` | • No gestiona el catálogo (altas/ediciones/bajas).<br>• No puede crear solicitudes ni autorizarlas.<br>• No puede resolver ni cerrar incidencias. |
 | **ACT-03**<br>Docente | Validación académica y autorización de solicitudes dirigidas | • Consultar solicitudes de préstamo que le han sido dirigidas personalmente por los estudiantes.<br>• Autorizar o rechazar dichas solicitudes con motivo obligatorio en caso de rechazo.<br>• Consultar catálogo completo de equipos e historial de sus autorizaciones. | `requests:read_directed`<br>`requests:approve`<br>`requests:reject`<br>`items:read_all` | • No puede registrar entregas ni recepciones físicas.<br>• No gestiona el catálogo de inventario. |
-| **ACT-04**<br>Estudiante | Solicitud y uso académico de equipos | • Consultar catálogo completo de equipos (lectura de todos los estados operativos para ver disponibilidad).<br>• Elegir a un docente y crear solicitud de préstamo con motivo y fecha compromiso.<br>• Cancelar su solicitud propia si aún no ha sido entregada físicamente.<br>• Consultar su estado de cuenta, historial personal y bloqueos. | `items:read_all`<br>`requests:create`<br>`requests:cancel_own`<br>`history:read_own` | • Bloqueo automático si tiene adeudos o daños (`RN-01`).<br>• No puede modificar solicitudes de otros ni cerrar incidencias. |
+| **ACT-04**<br>Estudiante | Solicitud y uso académico de equipos | • Consultar catálogo completo de equipos (lectura de todos los estados operativos para ver disponibilidad).<br>• Elegir a un docente y crear solicitud de préstamo con motivo y fecha compromiso.<br>• Cancelar su solicitud propia si aún no ha sido entregada físicamente.<br>• Consultar su estado de cuenta, historial personal, reportes de daño propios y bloqueos activos. | `items:read_all`<br>`requests:create`<br>`requests:cancel_own`<br>`incidents:read_own`<br>`history:read_own` | • Bloqueo automático si tiene adeudos o daños (`RN-01`).<br>• No puede modificar solicitudes de otros ni cerrar incidencias. |
 
 ---
 
 ## 3. Matriz de Actores vs. Módulos Funcionales del Sistema
 
+*Convenciones:* **C** (Crear), **R** (Consultar / Lectura), **U** (Editar / Actualizar), **D** (Baja lógica / Desactivar, sin borrado físico según `RN-07`), **X** (Ejecutar acción de negocio), **—** (Sin acceso).
+
 | Módulo Funcional / Entidad | Administrador (`ACT-01`) | Encargado de Laboratorio (`ACT-02`) | Docente (`ACT-03`) | Estudiante (`ACT-04`) |
 | :--- | :---: | :---: | :---: | :---: |
 | **M1: Usuarios y Roles** | C, R, U, D [Todo] | — | — | — |
-| **M2: Catálogo de Inventario** | C, R, U, D [Todo] | R [Lab] | R [Todo] | R [Todo - Lectura] |
-| **M3: Solicitudes (Creación)** | R [Todo] | — | — | C, R, X [Propio] |
+| **M2: Catálogo de Inventario** | C, R, U, D [Baja lógica] | R [Lab] | R [Todo] | R [Todo - Lectura] |
+| **M3: Solicitudes (Creación y Consulta)** | R [Todo] | R [Aprobadas / Lab] | R [Dirigidas] | C, R, X [Propio] |
 | **M3: Autorización / Rechazo** | — | — | X [Dirigidas] | — |
 | **M3: Cancelación por No Reclamo** | — | X [Lab] | — | — |
 | **M4: Entrega y Recepción Física** | — | X [Lab] | — | — |
-| **M5: Reporte de Daños (En Recepción)** | — | C [Lab] | — | — |
+| **M5: Reporte de Daños (En Recepción)** | R [Todo] | C [Lab] | — | R [Propio] |
 | **M5: Reporte de Daños (Administrativo)** | C, X [Todo] | — | — | — |
 | **M5: Resolución de Incidencias** | X [Todo] | — | — | — |
 | **M6: Consultas e Historial** | R [Todo Global] | R [Lab] | R [Propio] | R [Propio] |
@@ -59,7 +61,7 @@ El modelo de control de acceso basado en roles (**RBAC**) de LabControl se funda
 
 ### Conflicto 1: Gestión de Inventario
 * **Riesgo:** Encargado alterando el catálogo de equipos de forma discrecional.
-* **Resolución:** Los permisos de creación, edición y baja lógica están restringidos al Administrador. El Encargado solo afecta el estado operativo a través de transacciones de ventanilla (entrega/recepción).
+* **Resolución:** Los permisos de creación, edición y baja lógica están restringidos al Administrador (`RN-07`). El Encargado solo afecta el estado operativo a través de transacciones de ventanilla (entrega/recepción).
 
 ### Conflicto 2: Equipos "Atrapados" en Reserva
 * **Riesgo:** Estudiante no reclama un equipo aprobado y este queda reservado indefinidamente, impidiendo su uso por otros.
@@ -72,6 +74,14 @@ El modelo de control de acceso basado en roles (**RBAC**) de LabControl se funda
 ### Conflicto 4: Aprobación de Solicitudes
 * **Riesgo:** Docente aprobando solicitudes que no le corresponden o de alumnos que no conoce.
 * **Resolución:** El Estudiante debe elegir explícitamente al Docente al crear la solicitud. El sistema solo muestra al Docente las solicitudes que le fueron dirigidas expresamente por el solicitante.
+
+### Conflicto 5: Aprobación Concurrente sobre un Mismo Equipo (Condición de Carrera)
+* **Riesgo:** Dos docentes intentan aprobar al mismo tiempo dos solicitudes distintas dirigidas al mismo equipo individual que figuraba como `Disponible`, provocando una doble asignación en ventanilla.
+* **Resolución:** Conforme a `RNF-02`, la autorización (`requests:approve`) se ejecuta dentro de una transacción atómica en base de datos con bloqueo sobre el registro del equipo. La primera transacción que se confirme cambia el equipo a `Reservado` y la solicitud a `Aprobada`; la segunda detecta que el equipo ya no está `Disponible` y rechaza la operación con un error controlado.
+
+### Conflicto 6: Desbloqueo Manual o Discrecional de Estudiantes Sancionados
+* **Riesgo:** Que algún actor (Administrador, Encargado o Docente) intente quitar manualmente el bloqueo de un estudiante con préstamos vencidos o daños sin resolver, vulnerando la regla `RN-01`.
+* **Resolución:** No existe ninguna bandera editable ni permiso manual para activar o levantar el bloqueo de un estudiante. El bloqueo se evalúa automáticamente por `ACT-SYS` en tiempo de consulta (`RN-01`, `RN-08`) según existan préstamos `En Préstamo` con fecha compromiso vencida o incidencias abiertas, y solo se levanta de forma automática cuando el estudiante devuelve el equipo vencido en ventanilla o cuando el Administrador resuelve y cierra la incidencia correspondiente (`incidents:resolve`).
 
 ---
 
@@ -95,6 +105,6 @@ El modelo de control de acceso basado en roles (**RBAC**) de LabControl se funda
 
 ## Estado del Documento
 
-Matriz de actores actualizada y simplificada según los ajustes solicitados. El archivo duplicado en la raíz ha sido eliminado.  
+Matriz de actores actualizada con los permisos explícitos de inventario (acordes con `RN-07`), los accesos de consulta necesarios en la matriz de módulos y los conflictos de concurrencia y bloqueo automático. En espera de aprobación para avanzar a la Fase 3.  
 **Fase 3:** En esta siguiente etapa procederemos a proponer y seleccionar la **Arquitectura del Sistema**, todavía sin diseñar la base de datos.
 
