@@ -1,0 +1,166 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EquipmentStatus {
+  Disponible
+  Reservado
+  EnPrestamo
+  Danado
+  EnMantenimiento
+  DadoDeBaja
+}
+
+enum RequestStatus {
+  Pendiente
+  Aprobada
+  Rechazada
+  Cancelada
+  CanceladaPorEncargado
+}
+
+enum LoanStatus {
+  Reservado
+  EnPrestamo
+  Devuelto
+  ConIncidencia
+  Cancelado
+}
+
+enum IncidentStatus {
+  Abierta
+  Cerrada
+}
+
+model Role {
+  id          Int      @id @default(autoincrement())
+  codigo      String   @unique
+  nombre      String
+  users       User[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("roles")
+}
+
+model User {
+  id                   Int       @id @default(autoincrement())
+  email                String    @unique
+  password             String
+  name                 String
+  activo               Boolean   @default(true)
+  roleId               Int
+  laboratoryId         Int?
+  role                 Role              @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  laboratory           Laboratory?       @relation(fields: [laboratoryId], references: [id], onDelete: Restrict)
+  loanRequestsAsStudent LoanRequest[]  @relation("LoanRequestStudent")
+  loanRequestsAsTeacher LoanRequest[]  @relation("LoanRequestTeacher")
+  loans                 Loan[]          @relation("LoanStudent")
+  incidents             Incident[]
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+
+  @@map("users")
+}
+
+model Laboratory {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  activo    Boolean  @default(true)
+  users     User[]
+  equipments Equipment[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("laboratories")
+}
+
+model Equipment {
+  id                Int          @id @default(autoincrement())
+  codigoInstitucional String     @unique
+  name              String
+  brand             String
+  model             String
+  category          String
+  description       String?
+  status            EquipmentStatus @default(Disponible)
+  statusReason      String?
+  laboratoryId      Int
+  laboratory        Laboratory @relation(fields: [laboratoryId], references: [id], onDelete: Restrict)
+  loanRequests      LoanRequest[]
+  loans             Loan[]
+  incidents         Incident[]
+  createdBy         Int?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  @@map("equipments")
+}
+
+model LoanRequest {
+  id             Int             @id @default(autoincrement())
+  equipmentId    Int
+  studentId      Int
+  teacherId      Int
+  status         RequestStatus   @default(Pendiente)
+  dueDate        DateTime
+  reason         String
+  rejectionReason String?
+  cancelledBy     Int?
+  equipment       Equipment      @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
+  student         User          @relation("LoanRequestStudent", fields: [studentId], references: [id], onDelete: Restrict)
+  teacher         User          @relation("LoanRequestTeacher", fields: [teacherId], references: [id], onDelete: Restrict)
+  loan            Loan?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@map("loan_requests")
+}
+
+model Loan {
+  id             Int            @id @default(autoincrement())
+  loanRequestId  Int            @unique
+  equipmentId    Int
+  studentId      Int
+  status         LoanStatus     @default(Reservado)
+  dueDate        DateTime
+  deliveryNotes  String?
+  deliveredBy    Int?
+  deliveredAt    DateTime?
+  returnNotes    String?
+  returnedBy     Int?
+  returnedAt     DateTime?
+  equipment      Equipment      @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
+  student        User           @relation("LoanStudent", fields: [studentId], references: [id], onDelete: Restrict)
+  loanRequest    LoanRequest    @relation(fields: [loanRequestId], references: [id], onDelete: Restrict)
+  incident       Incident?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@map("loans")
+}
+
+model Incident {
+  id               Int              @id @default(autoincrement())
+  loanId           Int              @unique
+  equipmentId      Int
+  studentId        Int
+  status           IncidentStatus   @default(Abierta)
+  damageDescription String?
+  reportedBy       Int?
+  resolutionNotes  String?
+  resolvedBy       Int?
+  resolvedAt       DateTime?
+  loan               Loan             @relation(fields: [loanId], references: [id], onDelete: Restrict)
+  equipment          Equipment        @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
+  student            User             @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@map("incidents")
+}
