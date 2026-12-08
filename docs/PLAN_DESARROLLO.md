@@ -177,7 +177,6 @@
 - `backend/src/controllers/loanController.ts`
 - `backend/src/routes/loanRoutes.ts` (rutas de estudiante)
 - `backend/src/repositories/loanRequestRepository.ts`
-- `backend/src/services/rulesEngine.ts`
 **Dependencias:** T-04, T-05, T-06
 **Resultado esperado:** Estudiante crea solicitud válida → 201; solicitud con equipo no disponible o estudiante bloqueado → 403/409 con motivo claro; cancelación antes de entrega → 200, equipo liberado. En T-08 se crea `backend/src/services/rulesEngine.ts` con la lógica base de bloqueo (RN-01) y vencimientos (RN-08); en T-12 se completa para paneles e historial.
 **Criterios de fin:**
@@ -578,16 +577,13 @@ graph TD
     T06 --> T09
     T06 --> T10
     T06 --> T12
+    T06 --> T13
     T06 --> T18
     T07 --> T18
     T08 --> T09
     T09 --> T10
     T10 --> T11
     T11 --> T12
-    T08 --> T15
-    T09 --> T16
-    T10 --> T17
-    T11 --> T18
     T12 --> T15
     T12 --> T18
     T13 --> T19
