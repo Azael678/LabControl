@@ -1,6 +1,15 @@
 // Servicio de Usuarios — /api/users
 import api from './api';
-import type { User } from '../types/api';
+import type { User, UserRole } from '../types/api';
+
+type UserResponse = Omit<User, 'role'> & {
+  role: { codigo: UserRole };
+};
+
+const normalizeUser = (user: UserResponse): User => ({
+  ...user,
+  role: user.role.codigo,
+});
 
 export const userService = {
   // GET /api/users/teachers (ACT-01, ACT-04)
@@ -11,14 +20,14 @@ export const userService = {
 
   // GET /api/users (ACT-01)
   list: async (): Promise<User[]> => {
-    const response = await api.get('/users');
-    return response.data;
+    const response = await api.get<UserResponse[]>('/users');
+    return response.data.map(normalizeUser);
   },
 
   // GET /api/users/:id (ACT-01)
   getById: async (id: number): Promise<User> => {
-    const response = await api.get(`/users/${id}`);
-    return response.data;
+    const response = await api.get<UserResponse>(`/users/${id}`);
+    return normalizeUser(response.data);
   },
 
   // POST /api/users (ACT-01)
@@ -30,8 +39,8 @@ export const userService = {
     laboratoryId: number | null;
     activo?: boolean;
   }): Promise<User> => {
-    const response = await api.post('/users', data);
-    return response.data;
+    const response = await api.post<UserResponse>('/users', data);
+    return normalizeUser(response.data);
   },
 
   // PATCH /api/users/:id (ACT-01)
@@ -42,14 +51,14 @@ export const userService = {
     laboratoryId: number | null;
     activo: boolean;
   }>): Promise<User> => {
-    const response = await api.patch(`/users/${id}`, data);
-    return response.data;
+    const response = await api.patch<UserResponse>(`/users/${id}`, data);
+    return normalizeUser(response.data);
   },
 
   // PATCH /api/users/:id/status (ACT-01)
   setActive: async (id: number, activo: boolean): Promise<User> => {
-    const response = await api.patch(`/users/${id}/status`, { activo });
-    return response.data;
+    const response = await api.patch<UserResponse>(`/users/${id}/status`, { activo });
+    return normalizeUser(response.data);
   },
 
   // POST /api/users/:id/reset-password (ACT-01)
