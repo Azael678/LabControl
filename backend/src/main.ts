@@ -9,6 +9,7 @@ import loanRequestsRoutes, { loansRouter } from './routes/loanRoutes';
 import incidentRoutes from './routes/incidentRoutes';
 import dashboardRoutes from './routes/dashboardRoutes';
 import historyRoutes from './routes/historyRoutes';
+import rulesRoutes from './routes/rulesRoutes';
 import { errorHandler } from './middleware/errorHandler';
 
 dotenv.config();
@@ -32,6 +33,7 @@ app.use('/api/loans', loansRouter);
 app.use('/api/incidents', incidentRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/history', historyRoutes);
+app.use('/api/rules', rulesRoutes);
 
 // Manejo global de errores (debe ir después de todas las rutas)
 app.use(errorHandler);
@@ -39,4 +41,5 @@ app.use(errorHandler);
 app.listen(PORT, () => {
   console.log(`Server listening on :${PORT}`);
 });
+
 

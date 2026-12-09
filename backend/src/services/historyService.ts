@@ -8,13 +8,19 @@ import { ExpressUser } from '../types/express';
 
 export const historyService = {
   getEquipmentHistory: async (equipmentId: number, user: ExpressUser) => {
-    if (user.role !== 'ACT-01') {
-      throw new AppError(403, 'FORBIDDEN', 'Solo el administrador puede consultar el historial completo de equipos');
+    if (user.role !== 'ACT-01' && user.role !== 'ACT-02') {
+      throw new AppError(403, 'FORBIDDEN', 'No tiene permiso para consultar el historial de equipos');
     }
 
     const equipment = await equipmentRepository.findById(equipmentId);
     if (!equipment) {
       throw new AppError(404, 'EQUIPMENT_NOT_FOUND', 'Equipo no encontrado');
+    }
+
+    if (user.role === 'ACT-02') {
+      if (!user.laboratoryId || equipment.laboratoryId !== user.laboratoryId) {
+        throw new AppError(403, 'FORBIDDEN', 'El equipo no pertenece a su laboratorio asignado');
+      }
     }
 
     const [requests, loans, incidents] = await Promise.all([
@@ -60,3 +66,4 @@ export const historyService = {
     };
   },
 };
+

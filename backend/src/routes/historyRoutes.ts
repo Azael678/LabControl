@@ -8,7 +8,7 @@ const router = Router();
 router.get(
   '/equipment/:id',
   MW_AUTH,
-  MW_RBAC(['history:read_all']),
+  MW_RBAC(['history:read_all', 'history:read_lab']),
   historyValidation.idParam,
   historyController.equipment
 );
@@ -22,3 +22,4 @@ router.get(
 );
 
 export default router;
+
