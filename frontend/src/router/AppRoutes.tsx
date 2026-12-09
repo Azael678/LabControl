@@ -34,7 +34,7 @@ const PrivateRoutes: React.FC = () => <Routes><Route element={<AuthenticatedLayo
   </Route>
   <Route path="/lab-assistant/*" element={<RoleArea roles={['ACT-02']} />}>
     <Route index element={<LabAssistantDashboard />} /><Route path="dashboard" element={<LabAssistantDashboard />} />
-    <Route path="equipments" element={<LabEquipments />} /><Route path="incidents" element={<IncidentList />} /><Route path="history" element={<LabHistory />} />
+    <Route path="equipments" element={<LabEquipments />} /><Route path="history" element={<LabHistory />} />
     <Route path="history/equipment/:id" element={<HistoryView kind="equipment" />} />
   </Route>
   <Route path="/teacher/*" element={<RoleArea roles={['ACT-03']} />}>

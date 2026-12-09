@@ -15,6 +15,7 @@ cp .env.example .env
 npm run prisma:generate
 npm run prisma:migrate:deploy
 npm run db:seed
+npm run db:seed:demo
 npm run dev
 ```
 
@@ -52,6 +53,8 @@ npm run preview
 ## Cuentas de demostración
 
 Ejecuta `npm run db:seed` para crear las cuentas locales de los cuatro roles. Las credenciales del seed son solo para desarrollo y deben cambiarse antes de cualquier despliegue.
+
+Ejecuta `npm run db:seed:demo` para agregar perfiles y registros adicionales que muestran solicitudes pendientes y rechazadas, entregas por realizar, préstamos activos y vencidos e incidencias abiertas. El seed demo es idempotente y no elimina los registros existentes. Los perfiles añadidos usan `DemoLab123!` como contraseña local de demostración; no la uses en producción.
 
 ## Contrato de API
 La especificación completa de endpoints, códigos HTTP, enums y matriz de permisos está en [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md).

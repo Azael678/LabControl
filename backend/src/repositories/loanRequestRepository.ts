@@ -69,13 +69,11 @@ export const loanRequestRepository = {
   },
 
   findPendingDeliveryByLab: (laboratoryId: number) =>
-    prisma.loanRequest.findMany({
+    prisma.loan.findMany({
       where: {
-        status: 'Aprobada',
+        status: 'Reservado',
+        loanRequest: { status: 'Aprobada' },
         equipment: { laboratoryId },
-        loan: {
-          status: 'Reservado',
-        },
       },
       include: {
         equipment: {
@@ -86,10 +84,12 @@ export const loanRequestRepository = {
         student: {
           select: { id: true, name: true, email: true },
         },
-        teacher: {
-          select: { id: true, name: true, email: true },
+        loanRequest: {
+          select: {
+            id: true,
+            teacher: { select: { id: true, name: true, email: true } },
+          },
         },
-        loan: true,
       },
       orderBy: { createdAt: 'asc' },
     }),

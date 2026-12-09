@@ -104,7 +104,7 @@ export interface Request {
 
 export interface Loan {
   id: number;
-  requestId: number;
+  loanRequestId: number;
   equipmentId: number;
   studentId: number;
   deliveredBy: number | null;

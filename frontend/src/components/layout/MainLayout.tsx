@@ -45,7 +45,6 @@ const navigation: NavItem[] = [
   // Encargado de Laboratorio (ACT-02)
   { label: 'Dashboard y Ventanilla', href: '/lab-assistant/dashboard', icon: <LayoutDashboard size={18} />, roles: ['ACT-02'] },
   { label: 'Equipos del Laboratorio', href: '/lab-assistant/equipments', icon: <Package size={18} />, roles: ['ACT-02'] },
-  { label: 'Incidencias del Laboratorio', href: '/lab-assistant/incidents', icon: <AlertTriangle size={18} />, roles: ['ACT-02'] },
   { label: 'Historial de Equipos del Lab', href: '/lab-assistant/history', icon: <History size={18} />, roles: ['ACT-02'] },
 
   // Docente (ACT-03)
