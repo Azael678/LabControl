@@ -1,11 +1,10 @@
-import { Request, Response } from 'express';
-import { loginSchema } from '../schemas/authSchemas';
+import { Request, Response, NextFunction } from 'express';
 import { authService } from '../services/authService';
 
 export const authController = {
-  login: async (req: Request, res: Response): Promise<void> => {
+  login: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const { email, password } = loginSchema.parse(req.body);
+      const { email, password } = req.body;
       const result = await authService.login(email, password);
       res.json(result);
     } catch (error: any) {
@@ -13,13 +12,13 @@ export const authController = {
         res.status(401).json({ error: error.message, code: 'AUTH_ERROR' });
         return;
       }
-      res.status(500).json({ error: 'Error interno', code: 'SERVER_ERROR' });
+      next(error);
     }
   },
 
-  me: async (req: Request, res: Response): Promise<void> => {
+  me: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const userId = (req as any).user?.id;
+      const userId = req.user?.id;
       if (!userId) {
         res.status(401).json({ error: 'No autenticado', code: 'MISSING_AUTH' });
         return;
@@ -31,7 +30,7 @@ export const authController = {
         res.status(404).json({ error: error.message, code: 'USER_NOT_FOUND' });
         return;
       }
-      res.status(500).json({ error: 'Error interno', code: 'SERVER_ERROR' });
+      next(error);
     }
   },
 };

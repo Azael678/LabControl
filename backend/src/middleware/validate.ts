@@ -7,7 +7,10 @@ export const validate =
   (schema: ZodSchema, target: ValidationTarget = 'body') =>
   (req: Request, res: Response, next: NextFunction): void => {
     try {
-      schema.parse(req[target]);
+      const parsed = schema.parse(req[target]);
+      if (target === 'body') {
+        req.body = parsed;
+      }
       next();
     } catch (error) {
       if (error instanceof ZodError) {

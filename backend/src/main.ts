@@ -3,6 +3,9 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import authRoutes from './routes/authRoutes';
 import equipmentRoutes from './routes/equipmentRoutes';
+import userRoutes from './routes/userRoutes';
+import labRoutes from './routes/labRoutes';
+import loanRoutes from './routes/loanRoutes';
 import { MW_AUTH } from './middleware/auth';
 import { MW_RBAC } from './middleware/rbac';
 import { errorHandler } from './middleware/errorHandler';
@@ -21,6 +24,9 @@ app.get('/health', (_req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/equipments', equipmentRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/laboratories', labRoutes);
+app.use('/api/requests', loanRoutes);
 
 // Ruta temporal de prueba del orden de filtros (MW_AUTH → MW_RBAC → Zod)
 app.get('/api/test-protected', MW_AUTH, MW_RBAC(['users:*']), (_req, res) => {

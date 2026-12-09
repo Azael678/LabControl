@@ -1,22 +1,52 @@
 import { prisma } from '../lib/prisma';
 
+const safeUserSelect = {
+  id: true,
+  email: true,
+  name: true,
+  activo: true,
+  roleId: true,
+  laboratoryId: true,
+  createdAt: true,
+  updatedAt: true,
+  role: {
+    select: {
+      id: true,
+      codigo: true,
+      nombre: true,
+    },
+  },
+  laboratory: {
+    select: {
+      id: true,
+      name: true,
+      activo: true,
+    },
+  },
+};
+
 export const userRepository = {
   findAll: () =>
     prisma.user.findMany({
-      include: { role: true, laboratory: true },
+      select: safeUserSelect,
       orderBy: { email: 'asc' },
     }),
 
   findById: (id: number) =>
     prisma.user.findUnique({
       where: { id },
-      include: { role: true, laboratory: true },
+      select: safeUserSelect,
     }),
 
   findByEmail: (email: string) =>
     prisma.user.findUnique({
       where: { email },
-      include: { role: true, laboratory: true },
+      select: safeUserSelect,
+    }),
+
+  findRoleById: (roleId: number) =>
+    prisma.role.findUnique({
+      where: { id: roleId },
     }),
 
   findTeachers: () =>
@@ -31,20 +61,41 @@ export const userRepository = {
     password: string;
     name: string;
     roleId: number;
-    laboratoryId?: number;
+    laboratoryId?: number | null;
     activo?: boolean;
   }) =>
-    prisma.user.create({ data }),
+    prisma.user.create({
+      data,
+      select: safeUserSelect,
+    }),
 
-  update: (id: number, data: {
-    email?: string;
-    name?: string;
-    roleId?: number;
-    laboratoryId?: number;
-    activo?: boolean;
-  }) =>
-    prisma.user.update({ where: { id }, data }),
+  update: (
+    id: number,
+    data: {
+      email?: string;
+      name?: string;
+      roleId?: number;
+      laboratoryId?: number | null;
+      activo?: boolean;
+    }
+  ) =>
+    prisma.user.update({
+      where: { id },
+      data,
+      select: safeUserSelect,
+    }),
 
   setActive: (id: number, activo: boolean) =>
-    prisma.user.update({ where: { id }, data: { activo } }),
+    prisma.user.update({
+      where: { id },
+      data: { activo },
+      select: safeUserSelect,
+    }),
+
+  updatePassword: (id: number, hashedPassword: string) =>
+    prisma.user.update({
+      where: { id },
+      data: { password: hashedPassword },
+      select: { id: true },
+    }),
 };

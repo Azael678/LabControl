@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-import { prisma } from '../lib/prisma';
+import { authRepository } from '../repositories/authRepository';
 import { ExpressUser } from '../types/express';
 
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -31,10 +31,7 @@ export const MW_AUTH = async (
 
     const decoded = jwt.verify(token, JWT_SECRET) as { userId: number; role: string; iat: number; exp: number };
 
-    const user = await prisma.user.findUnique({
-      where: { id: decoded.userId },
-      include: { role: true },
-    });
+    const user = await authRepository.findById(decoded.userId);
 
     if (!user) {
       res.status(401).json({ error: 'Usuario no encontrado', code: 'USER_NOT_FOUND' });

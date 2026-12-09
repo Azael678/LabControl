@@ -1,5 +1,15 @@
 import { prisma } from '../lib/prisma';
-import { EquipmentStatus } from '@prisma/client';
+import { EquipmentStatus, Prisma } from '@prisma/client';
+
+const equipmentInclude = {
+  laboratory: {
+    select: {
+      id: true,
+      name: true,
+      activo: true,
+    },
+  },
+};
 
 export const equipmentRepository = {
   findAll: (filters: {
@@ -8,21 +18,28 @@ export const equipmentRepository = {
     status?: EquipmentStatus;
     search?: string;
   }) => {
-    const where: any = {};
+    const where: Prisma.EquipmentWhereInput = {};
     if (filters.laboratoryId) where.laboratoryId = filters.laboratoryId;
     if (filters.category) where.category = filters.category;
     if (filters.status) where.status = filters.status;
     if (filters.search) {
       where.OR = [
-        { codigoInstitucional: { contains: filters.search } },
-        { name: { contains: filters.search } },
+        { codigoInstitucional: { contains: filters.search, mode: 'insensitive' } },
+        { name: { contains: filters.search, mode: 'insensitive' } },
       ];
     }
-    return prisma.equipment.findMany({ where, orderBy: { codigoInstitucional: 'asc' } });
+    return prisma.equipment.findMany({
+      where,
+      include: equipmentInclude,
+      orderBy: { codigoInstitucional: 'asc' },
+    });
   },
 
   findById: (id: number) =>
-    prisma.equipment.findUnique({ where: { id } }),
+    prisma.equipment.findUnique({
+      where: { id },
+      include: equipmentInclude,
+    }),
 
   findByCodigoInstitucional: (codigo: string) =>
     prisma.equipment.findUnique({ where: { codigoInstitucional: codigo } }),
@@ -39,24 +56,34 @@ export const equipmentRepository = {
     laboratoryId: number;
     createdBy: number;
   }) =>
-    prisma.equipment.create({ data }),
+    prisma.equipment.create({
+      data,
+      include: equipmentInclude,
+    }),
 
-  update: (id: number, data: {
-    name?: string;
-    brand?: string;
-    model?: string;
-    category?: string;
-    description?: string;
-    status?: EquipmentStatus;
-    statusReason?: string;
-    laboratoryId?: number;
-  }) =>
-    prisma.equipment.update({ where: { id }, data }),
+  update: (
+    id: number,
+    data: {
+      codigoInstitucional?: string;
+      name?: string;
+      brand?: string;
+      model?: string;
+      category?: string;
+      description?: string;
+      laboratoryId?: number;
+    }
+  ) =>
+    prisma.equipment.update({
+      where: { id },
+      data,
+      include: equipmentInclude,
+    }),
 
   changeStatus: (id: number, status: EquipmentStatus, statusReason?: string) =>
     prisma.equipment.update({
       where: { id },
       data: { status, statusReason },
+      include: equipmentInclude,
     }),
 
   hasActiveLoanOrOpenIncident: async (equipmentId: number): Promise<boolean> => {
@@ -67,6 +94,14 @@ export const equipmentRepository = {
       },
     });
     if (activeLoan) return true;
+
+    const approvedRequest = await prisma.loanRequest.findFirst({
+      where: {
+        equipmentId,
+        status: 'Aprobada',
+      },
+    });
+    if (approvedRequest) return true;
 
     const openIncident = await prisma.incident.findFirst({
       where: {

@@ -1,6 +1,8 @@
 export type Permission =
   | 'users:*'
+  | 'users:read_teachers'
   | 'labs:*'
+  | 'labs:read'
   | 'items:create'
   | 'items:read_all'
   | 'items:read_lab'
@@ -31,7 +33,9 @@ export type Permission =
 export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
   'ACT-01': [
     'users:*',
+    'users:read_teachers',
     'labs:*',
+    'labs:read',
     'items:create',
     'items:read_all',
     'items:update',
@@ -43,6 +47,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     'dashboard:read_global',
   ],
   'ACT-02': [
+    'labs:read',
     'items:read_lab',
     'requests:read_approved_lab',
     'loans:deliver',
@@ -53,6 +58,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     'dashboard:read_lab',
   ],
   'ACT-03': [
+    'labs:read',
     'items:read_all',
     'requests:read_directed',
     'requests:approve',
@@ -61,6 +67,8 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     'dashboard:read_own',
   ],
   'ACT-04': [
+    'users:read_teachers',
+    'labs:read',
     'items:read_all',
     'requests:create',
     'requests:read_own',
@@ -73,4 +81,9 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
 export const hasPermission = (roleCode: string, required: Permission[]): boolean => {
   const rolePermissions = ROLE_PERMISSIONS[roleCode] ?? [];
   return required.every((perm) => rolePermissions.includes(perm));
+};
+
+export const hasAnyPermission = (roleCode: string, allowed: Permission[]): boolean => {
+  const rolePermissions = ROLE_PERMISSIONS[roleCode] ?? [];
+  return allowed.some((perm) => rolePermissions.includes(perm));
 };

@@ -8,11 +8,12 @@ import { MW_RBAC } from '../middleware/rbac';
 
 const router = Router();
 
-// Lectura: todos los roles autenticados
+// Lectura: todos los roles autenticados (MW_AUTH -> MW_RBAC -> Zod)
 router.get(
   '/',
   MW_AUTH,
   MW_RBAC(['items:read_all', 'items:read_lab']),
+  equipmentValidation.query,
   equipmentController.list
 );
 router.get(
@@ -23,7 +24,7 @@ router.get(
   equipmentController.getById
 );
 
-// Escritura: solo ACT-01
+// Escritura: solo ACT-01 (MW_AUTH -> MW_RBAC -> Zod)
 router.post(
   '/',
   MW_AUTH,
