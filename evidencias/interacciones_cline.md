@@ -1263,7 +1263,7 @@ Revisé ambos puntos y no se requieren cambios:
 
 **Punto 2 — Credenciales de PostgreSQL:** Coinciden exactamente.
 - `docker-compose.yml`: `POSTGRES_USER=labcontrol`, `POSTGRES_PASSWORD=[OMITIDO]`, `POSTGRES_DB=labcontrol`, puerto `5432`.
-- `backend/.env.example`: `DATABASE_URL="postgresql://labcontrol:[OMITIDO]@localhost:5432/labcontrol?schema=public"`.
+- `backend/.env.example`: `DATABASE_URL="[URL DE CONEXI?N OMITIDA]"`.
 - Usuario, contraseña, puerto y nombre de base de datos coinciden exactamente.
 - **No hay cambios que hacer.**
 
