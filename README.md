@@ -49,16 +49,9 @@ npm run preview
 - El backend toma sus variables de `backend/.env`; el frontend usa `VITE_API_BASE_URL` desde `frontend/.env`.
 - Los valores de ejemplo son para desarrollo local. Cambia `JWT_SECRET` y las credenciales de PostgreSQL antes de desplegar.
 
-## Credenciales iniciales de demostración
+## Cuentas de demostración
 
-El seed crea las cuentas siguientes (cambia estas contraseñas en cualquier entorno compartido):
-
-| Rol | Correo | Contraseña |
-|---|---|---|
-| Administrador (ACT-01) | `admin@lab.com` | `Admin123!` |
-| Encargado (ACT-02) | `encargado@lab.com` | `Encargado123!` |
-| Docente (ACT-03) | `docente@lab.com` | `Docente123!` |
-| Estudiante (ACT-04) | `estudiante@lab.com` | `Estudiante123!` |
+Ejecuta `npm run db:seed` para crear las cuentas locales de los cuatro roles. Las credenciales del seed son solo para desarrollo y deben cambiarse antes de cualquier despliegue.
 
 ## Contrato de API
 La especificación completa de endpoints, códigos HTTP, enums y matriz de permisos está en [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md).

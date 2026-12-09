@@ -1199,7 +1199,7 @@ Todos los ajustes están aplicados y verificados. A continuación, el listado de
   Las migraciones de Prisma ahora se versionan en Git.
 
 ### 2. `docker-compose.yml` — sin cambios
-Ya tiene valores por defecto duros (`POSTGRES_USER: labcontrol`, `POSTGRES_PASSWORD: labcontrol123`, `POSTGRES_DB: labcontrol`), por lo que levanta directo con `docker-compose up -d` sin necesidad de `.env.example` en la raíz ni cambios en `README.md`.
+Ya tiene valores por defecto duros (`POSTGRES_USER: labcontrol`, `POSTGRES_PASSWORD: [OMITIDO]`, `POSTGRES_DB: labcontrol`), por lo que levanta directo con `docker-compose up -d` sin necesidad de `.env.example` en la raíz ni cambios en `README.md`.
 
 ### 3. Frontend — Tailwind CSS configurado
 | Archivo | Acción |
@@ -1228,7 +1228,7 @@ Todos los ajustes están aplicados y verificados. A continuación, el listado de
   Las migraciones de Prisma ahora se versionan en Git.
 
 ### 2. `docker-compose.yml` — sin cambios
-Ya tiene valores por defecto duros (`POSTGRES_USER: labcontrol`, `POSTGRES_PASSWORD: labcontrol123`, `POSTGRES_DB: labcontrol`), por lo que levanta directo con `docker-compose up -d` sin necesidad de `.env.example` en la raíz ni cambios en `README.md`.
+Ya tiene valores por defecto duros (`POSTGRES_USER: labcontrol`, `POSTGRES_PASSWORD: [OMITIDO]`, `POSTGRES_DB: labcontrol`), por lo que levanta directo con `docker-compose up -d` sin necesidad de `.env.example` en la raíz ni cambios en `README.md`.
 
 ### 3. Frontend — Tailwind CSS configurado
 | Archivo | Acción |
@@ -1246,7 +1246,7 @@ Antes de cerrar T-01, revisa únicamente estos dos puntos y modifica archivos so
 
 1. Compatibilidad de Tailwind y PostCSS en `frontend/`: revisa `frontend/package.json`, `frontend/postcss.config.js`, `frontend/tailwind.config.js` y `frontend/src/index.css`. Si la versión en `package.json` es Tailwind v3, verifica que `postcss` y `autoprefixer` estén declarados en `devDependencies`. Si es Tailwind v4, ajusta la configuración para que sea compatible con v4 (o fija Tailwind v3) y evitar errores de PostCSS al correr `npm run dev`.
 
-2. Credenciales de PostgreSQL: compara `docker-compose.yml` con `backend/.env.example` y confirma que `DATABASE_URL` coincida exactamente con el usuario (`labcontrol`), contraseña (`labcontrol123`), puerto (`5432`) y nombre de base de datos (`labcontrol`). Si hay alguna diferencia, corrige únicamente `backend/.env.example`.
+2. Credenciales de PostgreSQL: compara `docker-compose.yml` con `backend/.env.example` y confirma que `DATABASE_URL` coincida exactamente con el usuario (`labcontrol`), contraseña (`[OMITIDO]`), puerto (`5432`) y nombre de base de datos (`labcontrol`). Si hay alguna diferencia, corrige únicamente `backend/.env.example`.
 
 No reescribas archivos que ya estén bien ni crees nada de T-02. Al terminar, indícanos qué encontraste en cada punto y qué líneas cambiaste, si es que hubo cambios.
 
@@ -1262,8 +1262,8 @@ Revisé ambos puntos y no se requieren cambios:
 - **No hay cambios que hacer.**
 
 **Punto 2 — Credenciales de PostgreSQL:** Coinciden exactamente.
-- `docker-compose.yml`: `POSTGRES_USER=labcontrol`, `POSTGRES_PASSWORD=labcontrol123`, `POSTGRES_DB=labcontrol`, puerto `5432`.
-- `backend/.env.example`: `DATABASE_URL="postgresql://labcontrol:labcontrol123@localhost:5432/labcontrol?schema=public"`.
+- `docker-compose.yml`: `POSTGRES_USER=labcontrol`, `POSTGRES_PASSWORD=[OMITIDO]`, `POSTGRES_DB=labcontrol`, puerto `5432`.
+- `backend/.env.example`: `DATABASE_URL="postgresql://labcontrol:[OMITIDO]@localhost:5432/labcontrol?schema=public"`.
 - Usuario, contraseña, puerto y nombre de base de datos coinciden exactamente.
 - **No hay cambios que hacer.**
 
@@ -1390,10 +1390,10 @@ Enseguida ejecuta únicamente la tarea **T-03: Seed idempotente**:
    - Los 4 roles: `ACT-01` (Administrador), `ACT-02` (Encargado de Laboratorio), `ACT-03` (Docente), `ACT-04` (Estudiante).
    - 2 laboratorios activos.
    - 4 usuarios con contraseñas hasheadas con cost 10:
-     - `admin@lab.com` / `Admin123!` (`ACT-01`)
-     - `encargado@lab.com` / `Encargado123!` (`ACT-02`, **asignado a uno de los 2 laboratorios creados**)
-     - `docente@lab.com` / `Docente123!` (`ACT-03`)
-     - `estudiante@lab.com` / `Estudiante123!` (`ACT-04`)
+     - `admin@lab.com` / `[OMITIDO]` (`ACT-01`)
+     - `encargado@lab.com` / `[OMITIDO]` (`ACT-02`, **asignado a uno de los 2 laboratorios creados**)
+     - `docente@lab.com` / `[OMITIDO]` (`ACT-03`)
+     - `estudiante@lab.com` / `[OMITIDO]` (`ACT-04`)
    - Entre 6 y 8 equipos distribuidos entre ambos laboratorios, con `codigoInstitucional` único, `createdBy` apuntando al administrador y estados variados (`Disponible`, `EnMantenimiento`, `DadoDeBaja`), dejando 0 solicitudes, 0 préstamos y 0 incidencias iniciales.
 3. Configura `"prisma": { "seed": "tsx prisma/seed.ts" }` en `backend/package.json` además del script `"db:seed"`.
 
@@ -1426,10 +1426,10 @@ Completamente idempotente usando `upsert`:
 - **4 roles**: `ACT-01` (Administrador), `ACT-02` (Encargado), `ACT-03` (Docente), `ACT-04` (Estudiante)
 - **2 laboratorios activos**: "Laboratorio de Computación", "Laboratorio de Electrónica"
 - **4 usuarios** con contraseñas hasheadas (bcryptjs, cost 10):
-  - `admin@lab.com` / `Admin123!` (`ACT-01`, sin laboratorio)
-  - `encargado@lab.com` / `Encargado123!` (`ACT-02`, asignado a "Laboratorio de Computación")
-  - `docente@lab.com` / `Docente123!` (`ACT-03`, sin laboratorio)
-  - `estudiante@lab.com` / `Estudiante123!` (`ACT-04`, sin laboratorio)
+  - `admin@lab.com` / `[OMITIDO]` (`ACT-01`, sin laboratorio)
+  - `encargado@lab.com` / `[OMITIDO]` (`ACT-02`, asignado a "Laboratorio de Computación")
+  - `docente@lab.com` / `[OMITIDO]` (`ACT-03`, sin laboratorio)
+  - `estudiante@lab.com` / `[OMITIDO]` (`ACT-04`, sin laboratorio)
 - **8 equipos** con `codigoInstitucional` único (`EQ-001` a `EQ-008`), `createdBy` apuntando al administrador, estados variados (`Disponible`, `EnMantenimiento`, `DadoDeBaja`), distribuidos entre ambos laboratorios
 - 0 solicitudes, 0 préstamos, 0 incidencias iniciales
 
