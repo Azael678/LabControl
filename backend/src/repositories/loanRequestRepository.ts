@@ -41,6 +41,13 @@ export const loanRequestRepository = {
       orderBy: { createdAt: 'desc' },
     }),
 
+  findByEquipmentId: (equipmentId: number) =>
+    prisma.loanRequest.findMany({
+      where: { equipmentId },
+      include: requestInclude,
+      orderBy: { createdAt: 'desc' },
+    }),
+
   findAll: (filters?: {
     status?: RequestStatus;
     teacherId?: number;
@@ -60,6 +67,32 @@ export const loanRequestRepository = {
       orderBy: { createdAt: 'desc' },
     });
   },
+
+  findPendingDeliveryByLab: (laboratoryId: number) =>
+    prisma.loanRequest.findMany({
+      where: {
+        status: 'Aprobada',
+        equipment: { laboratoryId },
+        loan: {
+          status: 'Reservado',
+        },
+      },
+      include: {
+        equipment: {
+          include: {
+            laboratory: true,
+          },
+        },
+        student: {
+          select: { id: true, name: true, email: true },
+        },
+        teacher: {
+          select: { id: true, name: true, email: true },
+        },
+        loan: true,
+      },
+      orderBy: { createdAt: 'asc' },
+    }),
 
   create: (
     data: {

@@ -19,3 +19,21 @@ export const rejectRequestSchema = z.object({
 export const requestIdParamSchema = z.object({
   id: z.coerce.number().int().positive('ID debe ser un número positivo'),
 });
+
+export const deliverLoanSchema = z.object({
+  notes: z.string().trim().min(1, 'Las notas de entrega son requeridas'),
+});
+
+export const returnLoanSchema = z.object({
+  notes: z.string().trim().optional(),
+  hasDamage: z.boolean().optional().default(false),
+  damageDescription: z.string().trim().optional(),
+}).refine(
+  (data) => !data.hasDamage || (data.damageDescription && data.damageDescription.length > 0),
+  {
+    message: 'La descripción del daño es requerida cuando se reporta daño',
+    path: ['damageDescription'],
+  }
+);
+
+export const cancelByAssistantSchema = z.object({});

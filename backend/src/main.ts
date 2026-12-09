@@ -5,9 +5,10 @@ import authRoutes from './routes/authRoutes';
 import equipmentRoutes from './routes/equipmentRoutes';
 import userRoutes from './routes/userRoutes';
 import labRoutes from './routes/labRoutes';
-import loanRoutes from './routes/loanRoutes';
-import { MW_AUTH } from './middleware/auth';
-import { MW_RBAC } from './middleware/rbac';
+import loanRequestsRoutes, { loansRouter } from './routes/loanRoutes';
+import incidentRoutes from './routes/incidentRoutes';
+import dashboardRoutes from './routes/dashboardRoutes';
+import historyRoutes from './routes/historyRoutes';
 import { errorHandler } from './middleware/errorHandler';
 
 dotenv.config();
@@ -26,12 +27,11 @@ app.use('/api/auth', authRoutes);
 app.use('/api/equipments', equipmentRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/laboratories', labRoutes);
-app.use('/api/requests', loanRoutes);
-
-// Ruta temporal de prueba del orden de filtros (MW_AUTH → MW_RBAC → Zod)
-app.get('/api/test-protected', MW_AUTH, MW_RBAC(['users:*']), (_req, res) => {
-  res.json({ message: 'Acceso autorizado: sesión + rol activo + permisos válidos' });
-});
+app.use('/api/requests', loanRequestsRoutes);
+app.use('/api/loans', loansRouter);
+app.use('/api/incidents', incidentRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/history', historyRoutes);
 
 // Manejo global de errores (debe ir después de todas las rutas)
 app.use(errorHandler);
@@ -39,3 +39,4 @@ app.use(errorHandler);
 app.listen(PORT, () => {
   console.log(`Server listening on :${PORT}`);
 });
+

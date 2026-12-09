@@ -114,6 +114,32 @@ export const equipmentRepository = {
     return false;
   },
 
+  hasActiveLoanOrOpenIncidentExcludingIncident: async (
+    equipmentId: number,
+    excludeIncidentId: number,
+    tx?: Prisma.TransactionClient
+  ): Promise<boolean> => {
+    const client = tx ?? prisma;
+    const activeLoan = await client.loan.findFirst({
+      where: {
+        equipmentId,
+        status: { in: ['Reservado', 'EnPrestamo'] },
+      },
+    });
+    if (activeLoan) return true;
+
+    const openIncident = await client.incident.findFirst({
+      where: {
+        equipmentId,
+        status: 'Abierta',
+        NOT: { id: excludeIncidentId },
+      },
+    });
+    if (openIncident) return true;
+
+    return false;
+  },
+
   countLoansOrIncidents: async (equipmentId: number): Promise<number> => {
     const [loans, incidents] = await Promise.all([
       prisma.loan.count({ where: { equipmentId } }),
@@ -121,4 +147,10 @@ export const equipmentRepository = {
     ]);
     return loans + incidents;
   },
+
+  countByStatus: () =>
+    prisma.equipment.groupBy({
+      by: ['status'],
+      _count: { _all: true },
+    }),
 };

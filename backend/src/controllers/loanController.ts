@@ -1,10 +1,14 @@
 import { Request, Response, NextFunction } from 'express';
 import { loanRequestService } from '../services/loanRequestService';
+import { loanService } from '../services/loanService';
 import { validate } from '../middleware/validate';
 import {
   createRequestSchema,
   rejectRequestSchema,
   requestIdParamSchema,
+  deliverLoanSchema,
+  returnLoanSchema,
+  cancelByAssistantSchema,
 } from '../schemas/loanSchemas';
 
 export const loanController = {
@@ -65,10 +69,66 @@ export const loanController = {
       next(error);
     }
   },
+
+  deliver: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const loanId = Number(req.params.id);
+      const user = req.user!;
+      const result = await loanService.deliver(loanId, user);
+      res.json(result);
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  returnLoan: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const loanId = Number(req.params.id);
+      const user = req.user!;
+      const result = await loanService.returnLoan(loanId, user, req.body);
+      res.json(result);
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  cancelByAssistant: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const requestId = Number(req.params.id);
+      const user = req.user!;
+      const result = await loanService.cancelByAssistant(requestId, user);
+      res.json(result);
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  pendingDelivery: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const user = req.user!;
+      const result = await loanService.getPendingDelivery(user);
+      res.json(result);
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  active: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const user = req.user!;
+      const result = await loanService.getActive(user);
+      res.json(result);
+    } catch (error) {
+      next(error);
+    }
+  },
 };
 
 export const loanValidation = {
   create: validate(createRequestSchema, 'body'),
   reject: validate(rejectRequestSchema, 'body'),
   idParam: validate(requestIdParamSchema, 'params'),
+  deliver: validate(deliverLoanSchema, 'body'),
+  return: validate(returnLoanSchema, 'body'),
+  cancelByAssistant: validate(cancelByAssistantSchema, 'body'),
 };

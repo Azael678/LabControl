@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { ZodError } from 'zod';
 import { Prisma } from '@prisma/client';
+import jwt from 'jsonwebtoken';
 import { AppError } from '../utils/AppError';
 
 export const errorHandler = (
@@ -36,6 +37,24 @@ export const errorHandler = (
     res.status(400).json({
       error: 'Referencia inválida',
       code: 'INVALID_REFERENCE',
+    });
+    return;
+  }
+
+  // Prisma record not found (P2025) -> 404
+  if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') {
+    res.status(404).json({
+      error: 'Registro no encontrado',
+      code: 'RECORD_NOT_FOUND',
+    });
+    return;
+  }
+
+  // JWT Token errors -> 401
+  if (err instanceof jwt.TokenExpiredError || err instanceof jwt.JsonWebTokenError) {
+    res.status(401).json({
+      error: 'Token inválido o expirado',
+      code: 'INVALID_TOKEN',
     });
     return;
   }
