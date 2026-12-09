@@ -1089,3 +1089,782 @@ Ambos ajustes se aplicaron correctamente en `docs/PLAN_DESARROLLO.md`:
 
 No se modificó ninguna otra línea del documento ni se generó código ni archivos nuevos. La codificación UTF-8 se mantiene intacta. El plan está listo para cerrar la Fase 5.
 
+Face 6 Prompt1 Configuración:
+
+Aprobamos `docs/PLAN_DESARROLLO.md` y cerramos la Fase 5. Vamos a empezar el desarrollo de forma incremental, tarea por tarea, sin modificar ningún archivo dentro de `docs/`.
+
+Ejecuta únicamente la tarea **T-01: Estructura del proyecto y Docker Compose base (PostgreSQL)**.
+
+Crea solo lo necesario para cumplir con T-01:
+1. Estructura base con las carpetas `backend/` y `frontend/`, `.gitignore` en la raíz (ignorando `node_modules`, `.env`, `dist`, etc.) y un `README.md` inicial solo con los comandos para levantar la base de datos y arrancar ambos proyectos en desarrollo.
+2. `docker-compose.yml` en la raíz que levante únicamente PostgreSQL (contenedor `labcontrol-db`) con volumen persistente y `healthcheck` con `pg_isready`, tomando las variables de un `.env.example`.
+3. Configuración inicial de `backend/` con Node.js, Express y TypeScript (`package.json`, `tsconfig.json`, `.env.example` y un archivo mínimo `src/main.ts` con `GET /health`) para que `npm run dev` arranque limpio y muestre "Server listening on :3000". Instala solo las dependencias base necesarias para esta etapa (sin Jest, Supertest ni librerías fuera del alcance).
+4. Configuración inicial de `frontend/` con React, Vite, TypeScript y Tailwind CSS (`package.json`, `tsconfig.json`, `vite.config.ts`, `index.html` y una vista mínima en `src/App.tsx`) para que `npm run dev` arranque limpio en el puerto 5173. No instales React Query (TanStack Query).
+
+Detente al terminar T-01: no crees todavía `schema.prisma`, migraciones, seed, rutas de negocio ni pantallas reales. Al terminar, indícanos los comandos exactos para verificar las pruebas prácticas de T-01.Aprobamos `docs/PLAN_DESARROLLO.md` y cerramos la Fase 5. Vamos a empezar el desarrollo de forma incremental, tarea por tarea, sin modificar ningún archivo dentro de `docs/`.
+
+Ejecuta únicamente la tarea **T-01: Estructura del proyecto y Docker Compose base (PostgreSQL)**.
+
+Crea solo lo necesario para cumplir con T-01:
+1. Estructura base con las carpetas `backend/` y `frontend/`, `.gitignore` en la raíz (ignorando `node_modules`, `.env`, `dist`, etc.) y un `README.md` inicial solo con los comandos para levantar la base de datos y arrancar ambos proyectos en desarrollo.
+2. `docker-compose.yml` en la raíz que levante únicamente PostgreSQL (contenedor `labcontrol-db`) con volumen persistente y `healthcheck` con `pg_isready`, tomando las variables de un `.env.example`.
+3. Configuración inicial de `backend/` con Node.js, Express y TypeScript (`package.json`, `tsconfig.json`, `.env.example` y un archivo mínimo `src/main.ts` con `GET /health`) para que `npm run dev` arranque limpio y muestre "Server listening on :3000". Instala solo las dependencias base necesarias para esta etapa (sin Jest, Supertest ni librerías fuera del alcance).
+4. Configuración inicial de `frontend/` con React, Vite, TypeScript y Tailwind CSS (`package.json`, `tsconfig.json`, `vite.config.ts`, `index.html` y una vista mínima en `src/App.tsx`) para que `npm run dev` arranque limpio en el puerto 5173. No instales React Query (TanStack Query).
+
+Detente al terminar T-01: no crees todavía `schema.prisma`, migraciones, seed, rutas de negocio ni pantallas reales. Al terminar, indícanos los comandos exactos para verificar las pruebas prácticas de T-01.
+
+Respuesta cline:
+
+Tarea **T-01 completada**. Aquí tienes el resumen de lo creado y los comandos para verificar.
+
+---
+
+## Archivos creados/modificados en T-01
+
+### Raíz del proyecto
+| Archivo | Acción | Contenido |
+|---------|--------|-----------|
+| `.gitignore` | Modificado | Ignora `node_modules`, `.env`, `dist`, `build`, logs, IDE, Prisma migrations |
+| `README.md` | Modificado | Comandos de arranque para BD, backend y frontend |
+| `docker-compose.yml` | Nuevo | PostgreSQL 16 Alpine, contenedor `labcontrol-db`, volumen `db-data`, healthcheck `pg_isready`, puertos `5432:5432` |
+
+### Backend (`backend/`)
+| Archivo | Acción |
+|---------|--------|
+| `package.json` | Nuevo (Express, CORS, dotenv, tsx, TypeScript) |
+| `tsconfig.json` | Nuevo (NodeNext, strict, salida a `dist/`) |
+| `.env.example` | Nuevo (`PORT`, `NODE_ENV`, `DATABASE_URL`, `JWT_SECRET`) |
+| `src/main.ts` | Nuevo (Express con `GET /health` respondiendo `{"status":"ok"}`) |
+
+### Frontend (`frontend/`)
+| Archivo | Acción |
+|---------|--------|
+| `package.json` | Nuevo (React 18, Vite, Tailwind CSS, Axios, sin React Query) |
+| `tsconfig.json` | Nuevo |
+| `tsconfig.node.json` | Nuevo (para Vite) |
+| `vite.config.ts` | Nuevo (puerto 5173, alias `@`) |
+| `index.html` | Nuevo |
+| `src/main.tsx` | Nuevo |
+| `src/App.tsx` | Nuevo (vista mínima con Tailwind) |
+
+---
+
+## Comandos de verificación (pruebas prácticas de T-01)
+
+### 1. Base de datos con Docker
+```bash
+docker-compose up -d
+docker ps  # debe mostrar labcontrol-db healthy
+```
+
+### 2. Backend (puerto 3000)
+```bash
+cd backend
+npm install
+cp .env.example .env
+npm run dev
+# En otra terminal:
+curl.exe -s http://localhost:3000/health
+# Resultado esperado: {"status":"ok"}
+```
+
+### 3. Frontend (puerto 5173)
+```bash
+cd frontend
+npm install
+npm run dev
+# En otra terminal:
+curl.exe -s http://localhost:5173/
+# Resultado esperado: HTML con <title>LabControl</title> y <div id="root"></div>
+```
+
+---
+
+**Estado:** T-01 terminada. No se creó `schema.prisma`, migraciones, seed, rutas de negocio ni pantallas reales. El proyecto está listo para iniciar **T-02** (Modelo Prisma y migración inicial).
+
+Prompt correcion 1:
+
+Todos los ajustes están aplicados y verificados. A continuación, el listado de lo que se modificó:
+
+---
+
+## Ajustes aplicados en T-01
+
+### 1. `.gitignore` (raíz) — modificado
+- **Eliminadas** las líneas:
+  ```
+  # Prisma
+  prisma/migrations/
+  ```
+  Las migraciones de Prisma ahora se versionan en Git.
+
+### 2. `docker-compose.yml` — sin cambios
+Ya tiene valores por defecto duros (`POSTGRES_USER: labcontrol`, `POSTGRES_PASSWORD: labcontrol123`, `POSTGRES_DB: labcontrol`), por lo que levanta directo con `docker-compose up -d` sin necesidad de `.env.example` en la raíz ni cambios en `README.md`.
+
+### 3. Frontend — Tailwind CSS configurado
+| Archivo | Acción |
+|---------|--------|
+| `frontend/src/index.css` | **Nuevo** — directivas `@tailwind base; @tailwind components; @tailwind utilities;` |
+| `frontend/tailwind.config.js` | **Nuevo** — configuración con rutas de contenido (`index.html`, `src/**/*.{js,ts,jsx,tsx}`) |
+| `frontend/postcss.config.js` | **Nuevo** — plugins `tailwindcss` y `autoprefixer` |
+| `frontend/src/main.tsx` | **Modificado** — agregada línea `import './index.css';` al inicio |
+
+No se creó `schema.prisma`, ni migraciones, ni seed, ni rutas de negocio. El proyecto permanece en el estado de T-01 listo para iniciar T-02.
+
+Respuesta cline:
+
+Todos los ajustes están aplicados y verificados. A continuación, el listado de lo que se modificó:
+
+---
+
+## Ajustes aplicados en T-01
+
+### 1. `.gitignore` (raíz) — modificado
+- **Eliminadas** las líneas:
+  ```
+  # Prisma
+  prisma/migrations/
+  ```
+  Las migraciones de Prisma ahora se versionan en Git.
+
+### 2. `docker-compose.yml` — sin cambios
+Ya tiene valores por defecto duros (`POSTGRES_USER: labcontrol`, `POSTGRES_PASSWORD: labcontrol123`, `POSTGRES_DB: labcontrol`), por lo que levanta directo con `docker-compose up -d` sin necesidad de `.env.example` en la raíz ni cambios en `README.md`.
+
+### 3. Frontend — Tailwind CSS configurado
+| Archivo | Acción |
+|---------|--------|
+| `frontend/src/index.css` | **Nuevo** — directivas `@tailwind base; @tailwind components; @tailwind utilities;` |
+| `frontend/tailwind.config.js` | **Nuevo** — configuración con rutas de contenido (`index.html`, `src/**/*.{js,ts,jsx,tsx}`) |
+| `frontend/postcss.config.js` | **Nuevo** — plugins `tailwindcss` y `autoprefixer` |
+| `frontend/src/main.tsx` | **Modificado** — agregada línea `import './index.css';` al inicio |
+
+No se creó `schema.prisma`, ni migraciones, ni seed, ni rutas de negocio. El proyecto permanece en el estado de T-01 listo para iniciar T-02.
+
+Prompt correcion 2:
+
+Antes de cerrar T-01, revisa únicamente estos dos puntos y modifica archivos solo si encuentras un error real (no toques nada más ni empieces T-02):
+
+1. Compatibilidad de Tailwind y PostCSS en `frontend/`: revisa `frontend/package.json`, `frontend/postcss.config.js`, `frontend/tailwind.config.js` y `frontend/src/index.css`. Si la versión en `package.json` es Tailwind v3, verifica que `postcss` y `autoprefixer` estén declarados en `devDependencies`. Si es Tailwind v4, ajusta la configuración para que sea compatible con v4 (o fija Tailwind v3) y evitar errores de PostCSS al correr `npm run dev`.
+
+2. Credenciales de PostgreSQL: compara `docker-compose.yml` con `backend/.env.example` y confirma que `DATABASE_URL` coincida exactamente con el usuario (`labcontrol`), contraseña (`labcontrol123`), puerto (`5432`) y nombre de base de datos (`labcontrol`). Si hay alguna diferencia, corrige únicamente `backend/.env.example`.
+
+No reescribas archivos que ya estén bien ni crees nada de T-02. Al terminar, indícanos qué encontraste en cada punto y qué líneas cambiaste, si es que hubo cambios.
+
+Respuesta cline:
+
+Revisé ambos puntos y no se requieren cambios:
+
+**Punto 1 — Tailwind y PostCSS:** Todo está correcto y compatible con Tailwind v3.
+- `frontend/package.json` declara `tailwindcss: ^3.4.4`, `postcss: ^8.4.39` y `autoprefixer: ^10.4.19` en `devDependencies`.
+- `frontend/postcss.config.js` usa los plugins `tailwindcss: {}` y `autoprefixer: {}` (formato v3).
+- `frontend/tailwind.config.js` usa el formato de v3 (`content`, `theme`, `plugins`).
+- `frontend/src/index.css` tiene las tres directivas `@tailwind`.
+- **No hay cambios que hacer.**
+
+**Punto 2 — Credenciales de PostgreSQL:** Coinciden exactamente.
+- `docker-compose.yml`: `POSTGRES_USER=labcontrol`, `POSTGRES_PASSWORD=labcontrol123`, `POSTGRES_DB=labcontrol`, puerto `5432`.
+- `backend/.env.example`: `DATABASE_URL="postgresql://labcontrol:labcontrol123@localhost:5432/labcontrol?schema=public"`.
+- Usuario, contraseña, puerto y nombre de base de datos coinciden exactamente.
+- **No hay cambios que hacer.**
+
+T-01 queda cerrado tal cual está, sin modificaciones adicionales. Listo para iniciar **T-02**.
+
+Face 6 Prompt2 Base de datos:
+
+Continuamos con la tarea **T-02: Modelo Prisma y migración inicial**. No modifiques nada dentro de `docs/` ni empieces todavía T-03 (seed), T-04 (auth) ni rutas de negocio.
+
+Ejecuta únicamente lo necesario para T-02:
+
+1. Instala `prisma` (devDependency) y `@prisma/client` (dependency) en `backend/` (usa una versión estable de Prisma v5 o v6 compatible con `schema.prisma` estándar) y agrega scripts útiles de Prisma en `backend/package.json`.
+
+2. Crea `backend/prisma/schema.prisma` con todos los modelos y enums del dominio:
+   - Modelos: `Role`, `User`, `Laboratory`, `Equipment`, `LoanRequest`, `Loan`, `Incident`.
+   - Enums:
+     - `EquipmentStatus`: `Disponible`, `Reservado`, `EnPrestamo`, `Danado`, `EnMantenimiento`, `DadoDeBaja` (evita caracteres especiales en los valores del enum en SQL o mapea limpiamente, manteniendo consistencia en TypeScript).
+     - `RequestStatus`: `Pendiente`, `Aprobada`, `Rechazada`, `Cancelada`, `CanceladaPorEncargado`.
+     - `LoanStatus`: `Reservado`, `EnPrestamo`, `Devuelto`, `ConIncidencia` (NO incluyas `Vencido` en el enum; se calcula dinámicamente en consulta según RN-08).
+     - `IncidentStatus`: `Abierta`, `Cerrada`.
+   - Campos clave que usaremos en las siguientes tareas:
+     - `Role`: código único (`ACT-01` a `ACT-04`) y nombre.
+     - `User`: `email` único, `password` (hash), `name`, `activo` (boolean, default `true`), `roleId`, `laboratoryId` opcional (necesario para el Encargado `ACT-02`), y fechas de auditoría.
+     - `Laboratory`: `name` único, `activo` (boolean, default `true`), fechas de auditoría.
+     - `Equipment`: `codigoInstitucional` único, `name`, `brand`, `model`, `category`, `description`, `status` (default `Disponible`), `statusReason` opcional (motivo de baja lógica o cambio), `laboratoryId`, campos de auditoría (`createdBy`, `createdAt`, `updatedAt`).
+     - `LoanRequest`: `equipmentId`, `studentId`, `teacherId`, `status` (default `Pendiente`), `dueDate`, `reason`, `rejectionReason` opcional, `cancelledBy` opcional, timestamps.
+     - `Loan`: `loanRequestId` único, `equipmentId`, `studentId`, `status` (default `Reservado`), `dueDate`, `deliveryNotes`, `deliveredBy`, `deliveredAt`, `returnNotes`, `returnedBy`, `returnedAt`, timestamps.
+     - `Incident`: `loanId` único, `equipmentId`, `studentId`, `status` (default `Abierta`), `damageDescription`, `reportedBy`, `resolutionNotes`, `resolvedBy`, `resolvedAt`, timestamps.
+   - Integridad referencial: NO uses `onDelete: Cascade` en relaciones entre equipos, solicitudes, préstamos o incidencias (usa `Restrict`) para proteger la trazabilidad inmutable y la baja lógica (RN-07).
+
+3. Migración inicial e índice único parcial (RN-02 / RNF-02):
+   - No declares el índice único parcial dentro de `schema.prisma` (Prisma no soporta condiciones `WHERE`).
+   - Agrega el índice parcial editando el archivo SQL de la migración inicial dentro de `backend/prisma/migrations/` (si la base de datos no está levantada para correr `prisma migrate dev --create-only`, genera el SQL con `npx prisma migrate diff` o crea la migración inicial válida con `migration_lock.toml` y deja explícito que queda pendiente correr `npx prisma migrate dev` / `deploy` al levantar Docker).
+   - Agrega el índice único parcial **únicamente sobre la tabla `"Loan"`**:
+     `CREATE UNIQUE INDEX unique_active_loan_per_equipment ON "Loan" ("equipmentId") WHERE status IN ('Reservado', 'EnPrestamo');`
+   - NO agregues un índice único parcial sobre `"LoanRequest"` con `status = 'Aprobada'`, porque una solicitud aprobada mantiene ese estado tras devolverse el equipo y bloquearía préstamos futuros del mismo equipo.
+
+Detente al terminar T-02. No crees `seed.ts` ni código de servidores o rutas todavía. Al terminar, muéstranos el resumen de modelos, relaciones, el archivo de migración modificado y cualquier comando pendiente.
+
+Respuesta cline:
+
+Todo está listo para T-02. Aquí tienes el resumen:
+
+---
+
+## Resumen de T-02 completada
+
+### 1. Dependencias instaladas en `backend/`
+- `prisma@5` (devDependency) — versión 5.22.0
+- `@prisma/client@5` (dependency) — versión 5.22.0
+
+### 2. Scripts agregados en `backend/package.json`
+```json
+"prisma:generate": "prisma generate",
+"prisma:migrate:dev": "prisma migrate dev",
+"prisma:migrate:deploy": "prisma migrate deploy",
+"prisma:studio": "prisma studio",
+"prisma:db:pull": "prisma db pull",
+"prisma:db:push": "prisma db push",
+"db:seed": "tsx prisma/seed.ts"
+```
+
+### 3. Modelo Prisma — `backend/prisma/schema.prisma`
+**Enums:**
+| Enum | Valores |
+|------|---------|
+| `EquipmentStatus` | Disponible, Reservado, EnPrestamo, Danado, EnMantenimiento, DadoDeBaja |
+| `RequestStatus` | Pendiente, Aprobada, Rechazada, Cancelada, CanceladaPorEncargado |
+| `LoanStatus` | Reservado, EnPrestamo, Devuelto, ConIncidencia |
+| `IncidentStatus` | Abierta, Cerrada |
+
+**Modelos (7):**
+| Modelo | Campos clave |
+|--------|-------------|
+| `Role` | id, codigo (unique), nombre |
+| `User` | id, email (unique), password, name, activo (default true), roleId, laboratoryId (opcional) |
+| `Laboratory` | id, name (unique), activo (default true) |
+| `Equipment` | id, codigoInstitucional (unique), name, brand, model, category, description, status (default Disponible), statusReason, laboratoryId, createdBy |
+| `LoanRequest` | id, equipmentId, studentId, teacherId, status (default Pendiente), dueDate, reason, rejectionReason, cancelledBy |
+| `Loan` | id, loanRequestId (unique), equipmentId, studentId, status (default Reservado), dueDate, deliveryNotes, deliveredBy, deliveredAt, returnNotes, returnedBy, returnedAt |
+| `Incident` | id, loanId (unique), equipmentId, studentId, status (default Abierta), damageDescription, reportedBy, resolutionNotes, resolvedBy, resolvedAt |
+
+**Reglas de integridad:**
+- Todas las FKs usan `onDelete: Restrict` (protege trazabilidad inmutable y baja lógica RN-07)
+- Sin `onDelete: Cascade` en ninguna relación
+
+### 4. Migración inicial — `backend/prisma/migrations/20250101000000_init/`
+| Archivo | Contenido |
+|---------|-----------|
+| `migration.sql` | Todas las tablas, enums, índices únicos, FKs con Restrict |
+| `migration_lock.toml` | `provider = "postgresql"` |
+
+### 5. Índice único parcial (RN-02 / RNF-02)
+Agregado al final de `migration.sql`:
+```sql
+CREATE UNIQUE INDEX unique_active_loan_per_equipment ON "loans" ("equipmentId") WHERE status IN ('Reservado', 'EnPrestamo');
+```
+Esto impide que un mismo equipo tenga más de una aprobación o préstamo activo simultáneo. **No se agregó índice sobre `LoanRequest`** (una solicitud aprobada mantiene ese estado tras devolverse el equipo y no debe bloquear préstamos futuros).
+
+### 6. Cliente Prisma generado
+`npx prisma generate` ejecutado con éxito.
+
+### 7. Comandos pendientes (para T-03 y posteriores)
+- Levantar PostgreSQL con Docker: `docker-compose up -d`
+- Ejecutar migración: `cd backend && npx prisma migrate dev` (o `prisma migrate deploy` en producción vía Docker)
+- Crear `prisma/seed.ts` (T-03)
+
+**Archivos creados/modificados:**
+- `backend/package.json` (scripts Prisma)
+- `backend/.env` (nuevo, con DATABASE_URL)
+- `backend/prisma/schema.prisma` (nuevo)
+- `backend/prisma/migrations/20250101000000_init/migration.sql` (nuevo)
+- `backend/prisma/migrations/20250101000000_init/migration_lock.toml` (nuevo)
+
+Face 6 Prompt3 Base de datos:
+
+Antes de hacer T-03, aplica un ajuste puntual en T-02:
+1. Agrega el valor `Cancelado` al enum `LoanStatus` en `backend/prisma/schema.prisma` y en `backend/prisma/migrations/20250101000000_init/migration.sql` (es necesario para que, cuando un Estudiante o Encargado cancele una solicitud ya aprobada antes de la entrega, el `Loan` pase de `Reservado` a `Cancelado`, liberando el índice único parcial sin borrar historial).
+2. Verifica que en `migration.sql` los nombres `"loans"`, `"equipmentId"` y `status` del `CREATE UNIQUE INDEX` coincidan exactamente con el `CREATE TABLE` generado en ese mismo archivo. Vuelve a correr `npx prisma generate`.
+
+Enseguida ejecuta únicamente la tarea **T-03: Seed idempotente**:
+1. Instala `bcrypt` y `@types/bcrypt` en `backend/` (si `bcrypt` da error de compilación nativa en Windows, usa `bcryptjs` y `@types/bcryptjs` de forma consistente).
+2. Crea `backend/prisma/seed.ts` completamente idempotente usando `upsert` o `findFirst` antes de crear, para que pueda ejecutarse múltiples veces sin errores ni duplicados:
+   - Los 4 roles: `ACT-01` (Administrador), `ACT-02` (Encargado de Laboratorio), `ACT-03` (Docente), `ACT-04` (Estudiante).
+   - 2 laboratorios activos.
+   - 4 usuarios con contraseñas hasheadas con cost 10:
+     - `admin@lab.com` / `Admin123!` (`ACT-01`)
+     - `encargado@lab.com` / `Encargado123!` (`ACT-02`, **asignado a uno de los 2 laboratorios creados**)
+     - `docente@lab.com` / `Docente123!` (`ACT-03`)
+     - `estudiante@lab.com` / `Estudiante123!` (`ACT-04`)
+   - Entre 6 y 8 equipos distribuidos entre ambos laboratorios, con `codigoInstitucional` único, `createdBy` apuntando al administrador y estados variados (`Disponible`, `EnMantenimiento`, `DadoDeBaja`), dejando 0 solicitudes, 0 préstamos y 0 incidencias iniciales.
+3. Configura `"prisma": { "seed": "tsx prisma/seed.ts" }` en `backend/package.json` además del script `"db:seed"`.
+
+No toques nada dentro de `docs/` ni empieces todavía T-04 (auth/rutas). Al terminar, muéstranos el resumen de cambios y valida que `seed.ts` compile sin errores de TypeScript (`npx tsc --noEmit`).
+
+Respuesta cline:
+
+Todo está listo. Aquí tienes el resumen completo de los cambios:
+
+---
+
+## Ajuste T-02 (aplicado)
+
+1. **`backend/prisma/schema.prisma`**: Agregado `Cancelado` al enum `LoanStatus`.
+2. **`backend/prisma/migrations/20250101000000_init/migration.sql`**: Agregado `'Cancelado'` al `CREATE TYPE "LoanStatus" AS ENUM`. Verificado que el índice único parcial `unique_active_loan_per_equipment ON "loans" ("equipmentId") WHERE status IN ('Reservado', 'EnPrestamo')` usa `"loans"`, `"equipmentId"` y `status` — todo coincide exactamente con el `CREATE TABLE "loans"`.
+3. **`npx prisma generate`**: Ejecutado con éxito.
+
+---
+
+## T-03: Seed idempotente (completada)
+
+### 1. Dependencias instaladas en `backend/`
+| Paquete | Versión | Tipo |
+|---------|---------|------|
+| `bcryptjs` | ^3.0.3 | dependency |
+| `@types/bcryptjs` | ^2.4.6 | dependency |
+
+### 2. Archivo creado: `backend/prisma/seed.ts`
+Completamente idempotente usando `upsert`:
+- **4 roles**: `ACT-01` (Administrador), `ACT-02` (Encargado), `ACT-03` (Docente), `ACT-04` (Estudiante)
+- **2 laboratorios activos**: "Laboratorio de Computación", "Laboratorio de Electrónica"
+- **4 usuarios** con contraseñas hasheadas (bcryptjs, cost 10):
+  - `admin@lab.com` / `Admin123!` (`ACT-01`, sin laboratorio)
+  - `encargado@lab.com` / `Encargado123!` (`ACT-02`, asignado a "Laboratorio de Computación")
+  - `docente@lab.com` / `Docente123!` (`ACT-03`, sin laboratorio)
+  - `estudiante@lab.com` / `Estudiante123!` (`ACT-04`, sin laboratorio)
+- **8 equipos** con `codigoInstitucional` único (`EQ-001` a `EQ-008`), `createdBy` apuntando al administrador, estados variados (`Disponible`, `EnMantenimiento`, `DadoDeBaja`), distribuidos entre ambos laboratorios
+- 0 solicitudes, 0 préstamos, 0 incidencias iniciales
+
+### 3. Configuración en `backend/package.json`
+Agregada sección:
+```json
+"prisma": {
+  "seed": "tsx prisma/seed.ts"
+}
+```
+El script `"db:seed": "tsx prisma/seed.ts"` ya existía.
+
+### 4. Validación TypeScript
+`npx tsc --noEmit` — **sin errores**.
+
+---
+
+**Estado:** T-02 ajuste y T-03 completados. No se modificó nada en `docs/`. No se inició T-04. El proyecto está listo para continuar con T-04 (auth/rutas).
+
+Face 6 Prompt4 Usuarios y catalogos:
+
+Antes de empezar T-04, aplica estos dos ajustes menores pendientes de T-03:
+1. En `backend/package.json`, mueve `@types/bcryptjs` de `dependencies` a `devDependencies`.
+2. Valida que `backend/prisma/seed.ts` realmente compile sin errores de TypeScript (sin romper el `rootDir: "src"` ni la salida a `dist/` de `backend/tsconfig.json`).
+
+Enseguida ejecuta únicamente la tarea **T-04: Login con JWT y Bcrypt + middlewares en orden obligatorio**. No modifiques nada dentro de `docs/` ni empieces todavía T-05 (contrato API) ni rutas de equipos, usuarios o préstamos.
+
+Implementa lo siguiente en `backend/`:
+1. **Dependencias:** Instala `jsonwebtoken`, `@types/jsonwebtoken` (en `devDependencies`) y `zod`. Usa **`bcryptjs`** (ya instalado en T-03) para verificar contraseñas; **no instales `bcrypt`**.
+2. **Cliente Prisma y tipado:** Crea una instancia reutilizable de `PrismaClient` (ej. `backend/src/lib/prisma.ts`) y extiende el tipo `Request` de Express para tipar `req.user` (`{ id, email, name, role, laboratoryId }`).
+3. **Auth en 3 capas (`authRoutes.ts`, `authController.ts`, `authService.ts`, `authSchemas.ts` y repositorio/acceso a datos):**
+   - `POST /api/auth/login`: valida el body con Zod, verifica credenciales con `bcryptjs`, valida que `activo === true`, firma JWT con `JWT_SECRET` (expiración `8h`, payload con `userId` y `role`) y devuelve `{ token, user: { id, email, name, role, laboratoryId } }`.
+   - `GET /api/auth/me`: protegida con `MW_AUTH`, devuelve el perfil actualizado del usuario autenticado (útil para T-14).
+   - **NO crees `/api/auth/register`** (las cuentas solo las crea el Administrador en T-07).
+4. **Middlewares y orden obligatorio (`MW_AUTH` → `MW_RBAC` → `Zod`):**
+   - `backend/src/middleware/auth.ts` (`MW_AUTH`): lee `Authorization: Bearer <token>`, verifica firma y expiración, consulta al usuario y su rol actual en PostgreSQL con Prisma, rechaza con `401` si el token es inválido/expirado o si `activo !== true`, y adjunta en `req.user` los datos reales de BD (incluyendo el rol actual en BD, no solo el del token).
+   - `backend/src/utils/permissions.ts`: mapa de permisos por código de rol (`ACT-01` a `ACT-04`) alineado con `docs/matriz_actores.md`.
+   - `backend/src/middleware/rbac.ts` (`MW_RBAC(permisosRequeridos[])`): verifica si `req.user.role` tiene los permisos requeridos; devuelve `403` si no los tiene.
+   - `backend/src/middleware/validate.ts`: wrapper reutilizable de Zod para validar `body`, `params` y `query`, devolviendo `400` con detalles estructurados.
+   - Agrega los schemas base en `backend/src/schemas/authSchemas.ts` (login, paginación e `idParam`).
+5. **Integración en `backend/src/main.ts`:** Monta `express.json()`, `cors()` y las rutas de `/api/auth` conservando `GET /health`. Incluye una ruta temporal de verificación `GET /api/test-protected` con la cadena `MW_AUTH` → `MW_RBAC(['users:*'])` para probar el orden de filtros.
+
+Detente al terminar T-04. Al finalizar, ejecuta `npx tsc --noEmit` (verificando tanto `src/` como `prisma/seed.ts`) y entréganos el resumen de archivos creados y resultados de compilación.
+
+Respuesta cline:
+
+El servidor compila, arranca y `/health` responde correctamente. Detengo el servidor y presento el resumen.
+
+T-04 completada. Aquí está el resumen:
+
+---
+
+## T-04: Login con JWT y Bcrypt + middlewares en orden obligatorio
+
+### Archivos creados en `backend/`
+
+| Archivo | Descripción |
+|---------|-------------|
+| `src/lib/prisma.ts` | Instancia reutilizable de `PrismaClient` con patrón singleton global |
+| `src/types/express.d.ts` | Extensión de `Express.Request` con `req.user` (`ExpressUser`) y `Express.User` |
+| `src/middleware/auth.ts` | `MW_AUTH`: verifica JWT, consulta BD para `activo === true`, adjunta `req.user` con rol de BD |
+| `src/middleware/rbac.ts` | `MW_RBAC(permisos[])`: verifica permiso por rol, devuelve `403` si no tiene |
+| `src/middleware/validate.ts` | Wrapper Zod para validar `body`/`params`/`query`, devuelve `400` con detalles estructurados |
+| `src/schemas/authSchemas.ts` | Schemas Zod: `loginSchema`, `paginationSchema`, `idParamSchema` |
+| `src/utils/permissions.ts` | Mapa `ROLE_PERMISSIONS` por código de rol (`ACT-01` a `ACT-04`) alineado con `matriz_actores.md` |
+| `src/services/authService.ts` | `login()` (valida credenciales con `bcryptjs`, verifica `activo`, firma JWT 8h) + `getMe()` |
+| `src/controllers/authController.ts` | Controladores `login` y `me` + validación Zod de login |
+| `src/routes/authRoutes.ts` | Rutas: `POST /api/auth/login` (pública), `GET /api/auth/me` (protegida), `GET /api/test-protected` (MW_AUTH → MW_RBAC) |
+
+### Archivos modificados
+- `backend/package.json`: agregadas deps `jsonwebtoken`, `zod` y devDep `@types/jsonwebtoken`; movido `@types/bcryptjs` a devDependencies; agregada sección `"prisma": { "seed": "tsx prisma/seed.ts" }`
+- `backend/src/main.ts`: monta `express.json()`, `cors()`, rutas `/api/auth` y conserva `GET /health`
+
+### Orden de filtros en rutas protegidas (regla de oro)
+1. **MW_AUTH** → verifica JWT + consulta BD para `activo === true` y rol vigente → `401` si falla
+2. **MW_RBAC** → verifica permiso del rol → `403` si no tiene
+3. **Zod** → valida datos de entrada → `400` si falla
+
+### Validación TypeScript
+- `npx tsc --noEmit` — **sin errores**
+- Servidor arranca y `GET /health` responde `{"status":"ok"}`
+
+### Notas
+- **No se creó** `/api/auth/register` (las cuentas solo las crea el Administrador en T-07)
+- **No se inició** T-05 (contrato API) ni rutas de equipos/usuarios/préstamos
+- El login requiere PostgreSQL levantado (Docker) para funcionar completamente; el endpoint `/health` funciona sin BD
+
+Listo para iniciar **T-05** (contrato API) cuando se apruebe.
+
+Face 6 Prompt6 Usuarios y catalogos:
+
+Continúa con el módulo **Usuarios y catálogos** (dos ajustes puntuales de T-04 + tareas T-05, T-06 y T-07 de `docs/PLAN_DESARROLLO.md`). No repitas lo ya hecho en T-01 a T-04 ni modifiques los 5 documentos aprobados en `docs/`.
+
+Reglas del bloque:
+- Arquitectura estricta en 3 capas (`routes` -> `controllers` -> `services` -> `repositories` con Prisma) y orden de middlewares `MW_AUTH` -> `MW_RBAC` -> `validate` (Zod).
+- Usa los valores exactos de enums de `backend/prisma/schema.prisma` (`Danado` sin `ñ`, `Cancelado` en `LoanStatus`) y `bcryptjs` para contraseñas.
+- Devuelve `400` en errores de Zod o FK inválida (`P2003`) y `409` en duplicados (`P2002`) o conflictos de reglas de negocio.
+
+### 1. Ajustes menores de T-04 (solo estos dos puntos)
+- Crea `backend/src/repositories/authRepository.ts` para sacar Prisma de `authService.ts`, y valida el login usando el middleware `validate.ts` en `authRoutes.ts` (no dentro de `authController.ts`).
+- Monta la ruta temporal `GET /api/test-protected` directo bajo `/api` (no bajo `/api/auth`).
+
+### 2. T-05 — Contrato de API
+- Crea `docs/API_CONTRACT.md` (UTF-8 limpio) cubriendo RF-01 a RF-15: convenciones de respuesta/error, enums exactos de Prisma, endpoints completos del sistema (incluyendo `GET /api/users/teachers` y sin ruta separada `POST /api/incidents/:loanId`) y matriz de permisos por rol (`ACT-01` a `ACT-04`).
+- Agrega solo un enlace a `docs/API_CONTRACT.md` en `README.md`.
+
+### 3. T-06 — CRUD de Equipos y Baja Lógica (RN-07)
+- Implementa las 3 capas + schemas Zod montados en `/api/equipments`.
+- Lectura (`GET /api/equipments` con filtros `laboratoryId`, `category`, `status`, `search` por código/nombre, y `GET /api/equipments/:id`): todos los roles autenticados.
+- Escritura (`POST /api/equipments`, `PATCH /api/equipments/:id`, `PATCH /api/equipments/:id/status`): solo `ACT-01`.
+- **RN-07:** permite pasar a `DadoDeBaja` aunque el equipo tenga historial cerrado; bloquea con `409` solo si tiene un préstamo activo (`Loan.status IN ('Reservado', 'EnPrestamo')`) o una incidencia `Abierta`. Código duplicado (`P2002`) responde `409`.
+
+### 4. T-07 — Gestión de Usuarios (RF-02) y Laboratorios (RF-03)
+- Implementa las 3 capas + schemas Zod montados en `/api/users` y `/api/laboratories`.
+- **Usuarios (`ACT-01`):** `GET /api/users`, `POST /api/users` (email único -> `409`), `PATCH /api/users/:id`, `PATCH /api/users/:id/status` (activar/suspender), `POST /api/users/:id/reset-password` (genera contraseña temporal, la guarda hasheada y la devuelve una sola vez). Nunca devolver `password`.
+- **Docentes:** `GET /api/users/teachers` accesible para `ACT-04` y `ACT-01`, devolviendo solo `id` y `name` de docentes activos (`ACT-03`).
+- **Laboratorios:** `GET /api/laboratories` para todos los roles autenticados; `POST /api/laboratories`, `PATCH /api/laboratories/:id` y `PATCH /api/laboratories/:id/toggle` solo para `ACT-01`.
+
+Registra las rutas nuevas en `backend/src/main.ts` y detente al terminar T-07 (sin empezar T-08). Al finalizar, ejecuta `npx tsc --noEmit` y entrega el resumen de archivos, endpoints y compilación.
+
+Respuesta cline:
+
+Face 6 Prompr7 Frontend:
+
+abrimos este chat nuevo para iniciar el desarrollo del frontend del proyecto LabControl. El backend ya quedó terminado y probado en compilación, así que no modifiques ningún archivo dentro de la carpeta backend ni alteres los documentos aprobados dentro de docs. Antes de escribir código, revisa únicamente los archivos necesarios para ubicarte sin gastar contexto de más: frontend/package.json, frontend/tsconfig.json, frontend/tsconfig.node.json, los archivos actuales dentro de frontend/src, el contrato de rutas en docs/API_CONTRACT.md, la matriz de roles en docs/matriz_actores.md y la tarea T-14 de docs/PLAN_DESARROLLO.md.
+Primero resuelve el detalle de configuración de TypeScript que existe actualmente en frontend/tsconfig.json y frontend/tsconfig.node.json para que el proyecto pueda validarse limpiamente con npx tsc --noEmit y construirse sin errores con npm run build. Mantén Tailwind CSS en su versión 3 actual sin actualizarlo a otra versión mayor.
+Después implementa completa la tarea T-14 para dejar lista la base del frontend en español y con diseño limpio y responsivo. Crea una carpeta de tipos compartidos en frontend/src/types alineada exactamente con docs/API_CONTRACT.md, incluyendo los nombres exactos de los roles ACT-01 a ACT-04 y de los estados del backend como Danado sin eñe, Cancelado, EnPrestamo y ConIncidencia. Crea un cliente HTTP centralizado en frontend/src/services/api.ts que lea la dirección del servidor desde una variable de entorno de Vite con respaldo en http://localhost:3000/api, adjunte automáticamente el encabezado Authorization con el token Bearer cuando exista sesión, normalice los mensajes de error devueltos por el backend y limpie la sesión redirigiendo al inicio de sesión cuando el servidor responda con error 401.
+Implementa el manejo global de autenticación con un contexto de React que gestione inicio de sesión mediante POST /api/auth/login, cierre de sesión y verificación automática al recargar la página mediante GET /api/auth/me para mantener el perfil y el rol actualizados desde el servidor. No crees pantalla ni ruta de registro público porque las cuentas solo las crea el administrador.
+Crea la pantalla de inicio de sesión en /login con validación de correo y contraseña, estado de carga y mensajes claros si las credenciales fallan o la cuenta está suspendida. Configura el enrutamiento con React Router incluyendo componentes de ruta protegida que bloqueen el acceso sin sesión y validen los roles permitidos para cada sección, mostrando una vista clara de acceso denegado si un usuario intenta entrar a una ruta que no corresponde a su rol.
+Construye el diseño principal de la aplicación con barra lateral y encabezado superior que muestre el nombre del usuario, su rol y el botón para cerrar sesión, adaptando los enlaces del menú exactamente a los permisos de cada uno de los cuatro roles según docs/matriz_actores.md y docs/API_CONTRACT.md. Al iniciar sesión, redirige automáticamente a cada usuario a su vista inicial correspondiente según su rol y deja vistas provisionales limpias para los módulos que implementaremos a partir de la tarea T-15 para que toda la navegación funcione sin rutas rotas.
+Detente al terminar la tarea T-14 sin empezar todavía los catálogos, solicitudes, préstamos ni dashboards completos. Al finalizar, ejecuta npx tsc --noEmit y npm run build dentro de la carpeta frontend para comprobar que todo compila sin errores y dame un resumen breve de las dependencias agregadas, los archivos creados o modificados, las rutas configuradas y el resultado de ambas compilaciones.
+
+Respuesta cline:
+
+Tarea T-14 completada exitosamente. Aquí está el resumen completo:
+
+## Estado de las compilaciones
+
+| Comando | Resultado |
+|---------|-----------|
+| `npx tsc --noEmit` | ✅ Limpio, sin errores |
+| `npm run build` | ✅ Éxito (vite build completado) |
+
+---
+
+## Corrección de configuración TypeScript
+
+**Problemas resueltos:**
+- `tsconfig.json`: El bloque `"references"` apuntaba a `tsconfig.node.json` sin `"composite": true` y con `noEmit` en el referenciado, lo cual causaba errores TS6306/TS6310. Se eliminó la referencia ya que el proyecto no necesita compilation multi-proyecto.
+- `tsconfig.node.json`: Se agregó `"composite": true` (aunque ya no es referenciado, lo deja consistente).
+- `src/App.tsx`: Se eliminó el `import React` unused que causaba TS6133 con `noUnusedLocals`.
+
+---
+
+## Dependencias agregadas
+
+| Paquete | Propósito |
+|---------|-----------|
+| `react-router-dom` | Enrutamiento declarativo (BrowserRouter, Routes, Route, Navigate, Outlet, NavLink) |
+| `zod` | Validación de esquemas (disponible para uso posterior en T-15+) |
+| `date-fns` | Manejo de fechas (disponible para uso posterior) |
+| `lucide-react` | Iconografía ligera para la UI |
+
+---
+
+## Archivos creados (13)
+
+| Ruta | Descripción |
+|------|-------------|
+| `src/types/api.ts` | Tipos compartidos alineados con `docs/API_CONTRACT.md`: roles `ACT-01` a `ACT-04`, estados `Danado` (sin eñe), `Cancelado`, `EnPrestamo`, `ConIncidencia`, `Disponible`, `Reservado`, `Rechazada`, `Pendiente`, etc. Incluye `ROLE_PERMISSIONS`, `ROLE_INITIAL_ROUTES`, `ROLE_LABELS`. |
+| `src/services/api.ts` | Cliente HTTP centralizado con Axios. Lee `VITE_API_BASE_URL` con respaldo `http://localhost:3000/api`. Interceptor request adjunta `Authorization: Bearer <token>`. Interceptor response normaliza errores del backend y ante 401 limpia sesión y redirige a `/login`. |
+| `src/context/AuthContext.tsx` | Contexto global de autenticación: `login()` (POST `/api/auth/login`), `logout()`, `refreshUser()` (GET `/api/auth/me` al recargar), persistencia en `localStorage`, `hasRole()` para validación de permisos. |
+| `src/hooks/useAuth.ts` | Re-export tipado del hook `useAuth`. |
+| `src/router/AppRoutes.tsx` | Configuración principal de enrutamiento con React Router. Rutas públicas (`/login`, `/access-denied`) y privadas por rol con `ProtectedRoute`. Incluye `PlaceholderPage` para todos los módulos de T-15 a T-18. |
+| `src/router/ProtectedRoute.tsx` | Componentes `ProtectedRoute` (bloquea sin sesión y valida `allowedRoles[]`), `RoleRedirect` (redirige al dashboard inicial según rol), `AuthenticatedLayout` (usa `MainLayout`). |
+| `src/pages/LoginPage.tsx` | Pantalla `/login` con validación de correo y contraseña, estado de carga, toggle mostrar/ocultar contraseña, mensajes claros para credenciales inválidas y cuenta suspendida, credenciales de prueba del seed. |
+| `src/pages/AccessDeniedPage.tsx` | Vista de acceso denegado con datos del usuario actual y botones para ir al dashboard o cerrar sesión. |
+| `src/pages/PlaceholderPage.tsx` | Componente reutilizable de vista provisional (para módulos T-15 a T-18) con estado de arquitectura y descripción. |
+| `src/components/layout/MainLayout.tsx` | Diseño principal: barra lateral fija (colapsable en móvil) con menú adaptado por rol, encabezado superior con nombre, rol y menú de usuario con cerrar sesión. |
+| `src/vite-env.d.ts` | Tipos de Vite (`VITE_API_BASE_URL`). |
+
+## Archivos modificados (4)
+
+| Ruta | Cambio |
+|------|--------|
+| `tsconfig.json` | Eliminado bloque `references` roto |
+| `tsconfig.node.json` | Agregado `"composite": true` |
+| `src/App.tsx` | Eliminado `import React` unused |
+| `src/main.tsx` | Envuelve app con `<AuthProvider>` y usa `<AppRoutes />` en lugar de `<App />` |
+
+---
+
+## Rutas configuradas
+
+**Públicas:**
+- `/login` — Pantalla de inicio de sesión
+- `/access-denied` — Vista de acceso denegado
+
+**Privadas por rol (con `ProtectedRoute`):**
+
+| Rol | Ruta base | Rutas incluidas | Dashboard inicial |
+|-----|-----------|-----------------|-------------------|
+| `ACT-01` Administrador | `/admin/*` | dashboard, laboratories, equipments, users, incidents, history/equipment/:id, history/student/:id | `/admin/dashboard` |
+| `ACT-02` Encargado | `/lab-assistant/*` | dashboard, equipments, history | `/lab-assistant/dashboard` |
+| `ACT-03` Docente | `/teacher/*` | dashboard, history, equipments | `/teacher/dashboard` |
+| `ACT-04` Estudiante | `/student/*` | dashboard, catalog, history, incidents | `/student/dashboard` |
+
+Cualquier intento de acceso sin sesión redirige a `/login`. Acceso con rol incorrecto redirige a `/access-denied`.
+
+---
+
+## Alcance de T-14 (sin comenzar T-15+)
+
+No se implementaron: catálogos, solicitudes, préstamos ni dashboards completos. Todas las vistas de módulos futuros usan `PlaceholderPage` para que la navegación funcione sin rutas rotas. No se creó pantalla de registro público (las cuentas solo las crea el administrador en el backend).
+
+Face 6 Prompt 8 Frontend armado:
+
+Vamos a completar en este bloque todo el resto del frontend de LabControl, corrigiendo primero dos detalles pequeños de T-14 e implementando por completo las tareas T-15, T-16, T-17 y T-18 definidas en docs/PLAN_DESARROLLO.md. No modifiques ningún archivo dentro de backend ni ninguno de los documentos dentro de docs. Antes de programar, lee únicamente las tareas T-15 a T-18 de docs/PLAN_DESARROLLO.md, las rutas y cuerpos de petición en docs/API_CONTRACT.md, y solo en modo lectura los archivos de rutas y esquemas de backend/src para confirmar que cada método HTTP, ruta y nombre de campo coincida exactamente con el servidor real.
+Primero aplica dos ajustes puntuales sobre lo hecho en T-14. En frontend/src/services/api.ts, modifica el interceptor de error 401 para que no recargue ni redirija cuando el fallo provenga de POST /api/auth/login o cuando el usuario ya esté en /login, permitiendo que se muestre el mensaje de error sin perder la pantalla. Además, revisa las rutas y el menú lateral en AppRoutes.tsx y MainLayout.tsx para alinearlos con los permisos reales del backend: agrega al encargado ACT-02 el acceso a las incidencias de su laboratorio y al historial de equipos de su laboratorio, y verifica que las vistas del docente ACT-03 solo consuman endpoints autorizados para su rol sin provocar errores 403.
+Después reemplaza por completo todas las vistas provisionales implementando los módulos reales en español, con diseño responsivo en Tailwind CSS v3, estados de carga, estados vacíos, mensajes claros para errores 400, 403, 404 y 409 del backend, y etiquetas legibles en pantalla sin alterar los valores exactos que viajan al servidor como Danado sin eñe, Cancelado, CanceladaPorEncargado, EnPrestamo y ConIncidencia. Separa las llamadas al servidor en servicios ordenados dentro de frontend/src/services y crea componentes reutilizables para insignias de estado, tablas y ventanas modales.
+Para el estudiante con rol ACT-04 implementa su dashboard con banner visible de estado de bloqueo consultando GET /api/rules/block-status y mostrando si tiene incidencias abiertas o préstamos vencidos, el catálogo de equipos con filtros por laboratorio, categoría, estado y búsqueda por texto, el formulario para solicitar un equipo seleccionando un docente activo desde GET /api/users/teachers con fecha de devolución futura y motivo, el listado de sus solicitudes con botón para cancelar solicitudes propias en estado Pendiente o Aprobada antes de entrega, la vista de sus incidencias y su historial personal.
+Para el docente con rol ACT-03 implementa su dashboard, el listado de solicitudes dirigidas a él con acciones para aprobar o rechazar exigiendo un motivo obligatorio al rechazar, la consulta de catálogo de equipos en solo lectura y la vista de seguimiento de solicitudes ya atendidas usando únicamente endpoints permitidos para su rol.
+Para el encargado de laboratorio con rol ACT-02 implementa su dashboard enfocado a su laboratorio, la bandeja de préstamos aprobados pendientes de entrega con acciones para registrar la entrega física y para cancelar solicitudes aprobadas no recogidas usando los identificadores correctos de préstamo y solicitud, el listado de préstamos activos marcando visualmente los vencidos según la regla RN-08 con ventana modal de devolución física que permita reportar devolución normal o con daño exigiendo descripción obligatoria cuando hay daño, además de la consulta de equipos, incidencias e historial de equipos de su laboratorio.
+Para el administrador con rol ACT-01 implementa su dashboard global, la gestión completa de laboratorios para crear, editar y activar o desactivar, la gestión completa de equipos para crear, editar y cambiar estado mostrando el aviso del servidor si la regla RN-07 bloquea una baja con error 409, la gestión completa de usuarios para listar, crear, editar, activar o suspender y restablecer contraseña mostrando la clave temporal una sola vez en una ventana clara con opción de copiar, el panel de incidencias con ventana modal para cerrarlas exigiendo notas de resolución y nuevo estado del equipo, y las vistas de historial por equipo y por estudiante.
+Al terminar, antes de responderme, ejecuta estas verificaciones obligatorias para comprobar que todo quedó completo y bien conectado. Primero corre npx tsc --noEmit y npm run build dentro de la carpeta frontend y corrige cualquier error hasta que ambos terminen limpios. Segundo, busca en todo frontend/src para confirmar que PlaceholderPage ya no está importada ni usada en AppRoutes.tsx y que no quedaron datos falsos de prueba ni comentarios pendientes por implementar. Tercero, contrasta cada llamada HTTP que escribiste en frontend/src/services contra backend/src/routes y backend/src/schemas para verificar que no exista ninguna ruta inexistente, método incorrecto o campo mal nombrado. Entrégame un resumen conciso con el resultado de ambas compilaciones, la confirmación de que no quedan vistas provisionales ni datos falsos, la lista de archivos creados o modificados y la tabla de verificación de endpoints conectados por cada rol.
+
+Respuesta cline:
+
+## Resultado
+
+Se completaron los ajustes de T-14 y las pantallas de T-15, T-16, T-17 y T-18. No se modificó ningún archivo de `backend/` ni de `docs/`.
+
+### Compilaciones finales
+
+| Verificación | Resultado |
+|---|---|
+| `npx tsc --noEmit` | ✅ Sin errores |
+| `npm run build` | ✅ Correcta — Vite generó la aplicación en `frontend/dist` |
+
+No se agregaron dependencias nuevas en este bloque.
+
+### Verificaciones de limpieza y contratos
+
+- `PlaceholderPage`: **0 importaciones y 0 usos**; el archivo fue eliminado.
+- Vistas provisionales, datos simulados, mocks, `TODO`, `FIXME` y comentarios pendientes: **ninguno en `frontend/src`**.
+- Se eliminó también el `App.tsx` inicial, que ya no se utilizaba.
+- Se contrastaron **37 llamadas HTTP** con las rutas y esquemas Zod del backend.
+- Se corrigieron además las respuestas reales de dashboards e historiales: conteos administrativos y grupos `requests`, `loans` e `incidents`.
+
+## Ajustes de T-14
+
+- El interceptor 401 ya no limpia la sesión ni redirige cuando falla `POST /api/auth/login` o cuando el usuario está en `/login`.
+- Los errores de login conservan el mensaje del backend, diferenciando credenciales incorrectas y cuentas suspendidas.
+- Se añadió el alias `@/*` a TypeScript.
+- El menú del encargado incluye equipos, incidencias e historial de equipos de su laboratorio.
+- El docente usa únicamente solicitudes dirigidas, catálogo, laboratorios y sus propias autorizaciones; no consulta historiales de estudiantes.
+
+## Archivos creados o modificados
+
+**Configuración y base**
+- `frontend/tsconfig.json`
+- `frontend/src/main.tsx`
+- `frontend/src/types/api.ts`
+- `frontend/src/router/AppRoutes.tsx`
+- `frontend/src/components/layout/MainLayout.tsx`
+- `frontend/src/context/AuthContext.tsx`
+- `frontend/src/components/ui/Toast.tsx`
+- `frontend/src/components/ui/ConfirmModal.tsx`
+
+**Servicios**
+- `services/api.ts`
+- `services/dashboardService.ts`
+- `services/equipmentService.ts`
+- `services/historyService.ts`
+- `services/incidentService.ts`
+- `services/labService.ts`
+- `services/loanService.ts`
+- `services/requestService.ts`
+- `services/rulesService.ts`
+- `services/userService.ts`
+
+**Componentes compartidos**
+- `features/shared/Page.tsx`
+- `features/shared/EquipmentCatalog.tsx`
+- `features/shared/IncidentList.tsx`
+- `features/shared/HistoryView.tsx`
+
+**Estudiante**
+- `features/student/pages/StudentDashboard.tsx`
+- `features/student/pages/StudentCatalog.tsx`
+
+**Docente**
+- `features/teacher/pages/TeacherDashboard.tsx`
+- `features/teacher/pages/TeacherEquipments.tsx`
+- `features/teacher/pages/TeacherHistory.tsx`
+
+**Encargado**
+- `features/lab-assistant/pages/LabAssistantDashboard.tsx`
+- `features/lab-assistant/pages/LabEquipments.tsx`
+- `features/lab-assistant/pages/LabHistory.tsx`
+- `features/lab-assistant/pages/LoanModals.tsx`
+
+**Administrador**
+- `features/admin/pages/AdminDashboard.tsx`
+- `features/admin/pages/AdminEquipments.tsx`
+- `features/admin/pages/AdminLaboratories.tsx`
+- `features/admin/pages/AdminUsers.tsx`
+- `features/admin/pages/EquipmentFormModal.tsx`
+- `features/admin/pages/UserFormModal.tsx`
+
+**Eliminados**
+- `frontend/src/pages/PlaceholderPage.tsx`
+- `frontend/src/App.tsx`
+
+## Endpoints conectados por rol
+
+| Rol | Endpoints utilizados |
+|---|---|
+| **ACT-01 Administrador** | `GET /dashboard/admin`; CRUD de `/equipments` y cambio `PATCH /equipments/:id/status`; CRUD de `/laboratories` y `PATCH /laboratories/:id/toggle`; gestión de `/users`, `/users/:id`, `/users/:id/status`, `/users/:id/reset-password`; `GET /incidents`; `PATCH /incidents/:id/resolve`; `GET /history/equipment/:id`; `GET /history/student/:id` |
+| **ACT-02 Encargado** | `GET /loans/pending-delivery`; `GET /loans/active`; `POST /loans/:id/deliver`; `POST /loans/:id/return`; `POST /requests/:id/cancel-by-assistant`; `GET /equipments`; `GET /incidents`; `GET /history/equipment/:id`; `GET /laboratories` |
+| **ACT-03 Docente** | `GET /requests`; `POST /requests/:id/approve`; `POST /requests/:id/reject`; `GET /equipments`; `GET /laboratories` |
+| **ACT-04 Estudiante** | `GET /dashboard/student`; `GET /rules/block-status`; `GET /users/teachers`; `POST /requests`; `GET /requests`; `POST /requests/:id/cancel`; `GET /equipments`; `GET /laboratories`; `GET /incidents`; `GET /history/student/:id` |
+| **Autenticación común** | `POST /auth/login`; `GET /auth/me` |
+
+Las pantallas incluyen formularios reales, filtros, estados de carga y vacío, modales de confirmación, devolución con daño, cierre de incidencias, restablecimiento de contraseña con copia y mensajes normalizados para errores 400, 403, 404 y 409.## Resultado
+
+Se completaron los ajustes de T-14 y las pantallas de T-15, T-16, T-17 y T-18. No se modificó ningún archivo de `backend/` ni de `docs/`.
+
+### Compilaciones finales
+
+| Verificación | Resultado |
+|---|---|
+| `npx tsc --noEmit` | ✅ Sin errores |
+| `npm run build` | ✅ Correcta — Vite generó la aplicación en `frontend/dist` |
+
+No se agregaron dependencias nuevas en este bloque.
+
+### Verificaciones de limpieza y contratos
+
+- `PlaceholderPage`: **0 importaciones y 0 usos**; el archivo fue eliminado.
+- Vistas provisionales, datos simulados, mocks, `TODO`, `FIXME` y comentarios pendientes: **ninguno en `frontend/src`**.
+- Se eliminó también el `App.tsx` inicial, que ya no se utilizaba.
+- Se contrastaron **37 llamadas HTTP** con las rutas y esquemas Zod del backend.
+- Se corrigieron además las respuestas reales de dashboards e historiales: conteos administrativos y grupos `requests`, `loans` e `incidents`.
+
+## Ajustes de T-14
+
+- El interceptor 401 ya no limpia la sesión ni redirige cuando falla `POST /api/auth/login` o cuando el usuario está en `/login`.
+- Los errores de login conservan el mensaje del backend, diferenciando credenciales incorrectas y cuentas suspendidas.
+- Se añadió el alias `@/*` a TypeScript.
+- El menú del encargado incluye equipos, incidencias e historial de equipos de su laboratorio.
+- El docente usa únicamente solicitudes dirigidas, catálogo, laboratorios y sus propias autorizaciones; no consulta historiales de estudiantes.
+
+## Archivos creados o modificados
+
+**Configuración y base**
+- `frontend/tsconfig.json`
+- `frontend/src/main.tsx`
+- `frontend/src/types/api.ts`
+- `frontend/src/router/AppRoutes.tsx`
+- `frontend/src/components/layout/MainLayout.tsx`
+- `frontend/src/context/AuthContext.tsx`
+- `frontend/src/components/ui/Toast.tsx`
+- `frontend/src/components/ui/ConfirmModal.tsx`
+
+**Servicios**
+- `services/api.ts`
+- `services/dashboardService.ts`
+- `services/equipmentService.ts`
+- `services/historyService.ts`
+- `services/incidentService.ts`
+- `services/labService.ts`
+- `services/loanService.ts`
+- `services/requestService.ts`
+- `services/rulesService.ts`
+- `services/userService.ts`
+
+**Componentes compartidos**
+- `features/shared/Page.tsx`
+- `features/shared/EquipmentCatalog.tsx`
+- `features/shared/IncidentList.tsx`
+- `features/shared/HistoryView.tsx`
+
+**Estudiante**
+- `features/student/pages/StudentDashboard.tsx`
+- `features/student/pages/StudentCatalog.tsx`
+
+**Docente**
+- `features/teacher/pages/TeacherDashboard.tsx`
+- `features/teacher/pages/TeacherEquipments.tsx`
+- `features/teacher/pages/TeacherHistory.tsx`
+
+**Encargado**
+- `features/lab-assistant/pages/LabAssistantDashboard.tsx`
+- `features/lab-assistant/pages/LabEquipments.tsx`
+- `features/lab-assistant/pages/LabHistory.tsx`
+- `features/lab-assistant/pages/LoanModals.tsx`
+
+**Administrador**
+- `features/admin/pages/AdminDashboard.tsx`
+- `features/admin/pages/AdminEquipments.tsx`
+- `features/admin/pages/AdminLaboratories.tsx`
+- `features/admin/pages/AdminUsers.tsx`
+- `features/admin/pages/EquipmentFormModal.tsx`
+- `features/admin/pages/UserFormModal.tsx`
+
+**Eliminados**
+- `frontend/src/pages/PlaceholderPage.tsx`
+- `frontend/src/App.tsx`
+
+## Endpoints conectados por rol
+
+| Rol | Endpoints utilizados |
+|---|---|
+| **ACT-01 Administrador** | `GET /dashboard/admin`; CRUD de `/equipments` y cambio `PATCH /equipments/:id/status`; CRUD de `/laboratories` y `PATCH /laboratories/:id/toggle`; gestión de `/users`, `/users/:id`, `/users/:id/status`, `/users/:id/reset-password`; `GET /incidents`; `PATCH /incidents/:id/resolve`; `GET /history/equipment/:id`; `GET /history/student/:id` |
+| **ACT-02 Encargado** | `GET /loans/pending-delivery`; `GET /loans/active`; `POST /loans/:id/deliver`; `POST /loans/:id/return`; `POST /requests/:id/cancel-by-assistant`; `GET /equipments`; `GET /incidents`; `GET /history/equipment/:id`; `GET /laboratories` |
+| **ACT-03 Docente** | `GET /requests`; `POST /requests/:id/approve`; `POST /requests/:id/reject`; `GET /equipments`; `GET /laboratories` |
+| **ACT-04 Estudiante** | `GET /dashboard/student`; `GET /rules/block-status`; `GET /users/teachers`; `POST /requests`; `GET /requests`; `POST /requests/:id/cancel`; `GET /equipments`; `GET /laboratories`; `GET /incidents`; `GET /history/student/:id` |
+| **Autenticación común** | `POST /auth/login`; `GET /auth/me` |
+
+Las pantallas incluyen formularios reales, filtros, estados de carga y vacío, modales de confirmación, devolución con daño, cierre de incidencias, restablecimiento de contraseña con copia y mensajes normalizados para errores 400, 403, 404 y 409.
+
+Face 6 Prompt 9 Integracion:
+
+abrimos este chat nuevo para ejecutar el módulo de integración y verificación de extremo a extremo del proyecto LabControl. Tanto el backend como el frontend ya fueron implementados por separado, así que tu objetivo ahora es conectar ambas partes, validar el entorno real con PostgreSQL, detectar y corregir cualquier desajuste entre cliente y servidor, y comprobar en ejecución real las reglas de negocio. No modifiques ninguno de los cinco documentos base aprobados dentro de docs.
+Antes de hacer cambios, revisa únicamente las tareas de integración y pruebas de docs/PLAN_DESARROLLO.md, la configuración de docker-compose.yml, los archivos de variables de entorno de backend y frontend, la configuración de CORS en backend/src/main.ts y el archivo backend/src/utils/permissions.ts. Verifica específicamente que el permiso history:read_lab esté asignado correctamente al rol ACT-02 en permissions.ts para evitar un error 403 en tiempo de ejecución al consultar historial de equipos.
+Primero prepara y valida el entorno real. Comprueba que la base de datos PostgreSQL en Docker esté activa y accesible con las credenciales de backend/.env, que frontend/.env apunte correctamente al servidor de backend y que CORS en backend/src/main.ts permita el puerto local de Vite sin bloqueos. Ejecuta las migraciones de Prisma y corre el script de seed dos veces seguidas para confirmar que es idempotente y carga correctamente los roles, laboratorios, equipos y usuarios iniciales.
+Segundo realiza una auditoría de integración entre frontend y backend. Contrasta las rutas, métodos HTTP, parámetros, encabezados de autorización y nombres exactos de campos entre frontend/src/services y backend/src/routes junto con backend/src/schemas. Verifica también que las credenciales de ejemplo en LoginPage.tsx coincidan con las de backend/prisma/seed.ts o retíralas si generan confusión, y corrige quirúrgicamente cualquier desajuste de contrato, permisos o tipos que encuentres sin reescribir módulos completos.
+Tercero ejecuta pruebas de integración reales contra el backend corriendo con PostgreSQL. Para evitar que la terminal se quede bloqueada, levanta el servidor de forma controlada en segundo plano o desde un script temporal de verificación en Node que ejecute las pruebas HTTP y apague el proceso al terminar, eliminando cualquier script temporal al finalizar si no forma parte del proyecto. Comprueba en vivo los siguientes escenarios críticos:
+Uno, autenticación y control de acceso: inicio de sesión válido con los cuatro roles ACT-01 a ACT-04, rechazo con error 401 ante credenciales incorrectas o usuario suspendido, y rechazo con error 403 cuando un rol intenta acceder a rutas o recursos de otro rol o de otro laboratorio.
+Dos, flujo completo normal: un estudiante crea una solicitud sobre un equipo disponible, el docente asignado la aprueba dejando el equipo y el préstamo en estado Reservado, el encargado del laboratorio correspondiente registra la entrega física pasando ambos a EnPrestamo, y luego registra la devolución sin daño dejando el préstamo en Devuelto y el equipo de vuelta en Disponible.
+Tres, flujo de daño, bloqueo RN-01 y cierre administrativo: registra una devolución con daño verificando que en una sola transacción el préstamo pase a ConIncidencia, el equipo a Danado y se cree una incidencia Abierta. Confirma que GET /api/rules/block-status reporte al estudiante como bloqueado y que intentar crear otra solicitud devuelva error 409. Luego haz que el administrador cierre esa incidencia con notas de resolución y comprueba que el estudiante quede desbloqueado automáticamente.
+Cuatro, cancelaciones y liberación del índice único parcial: verifica tanto la cancelación por el estudiante de una solicitud Pendiente y de una Aprobada no entregada, como la cancelación por el encargado con cancel-by-assistant pasando la solicitud a CanceladaPorEncargado, el préstamo a Cancelado y el equipo a Disponible, confirmando que el equipo puede volver a solicitarse y aprobarse sin conflicto de unicidad.
+Cinco, reglas RN-07 y RN-08 e historiales: verifica que intentar dar de baja un equipo con préstamo activo o incidencia abierta devuelva 409, que cerrar la única incidencia abierta pasando el equipo a DadoDeBaja sí funcione, que el vencimiento dinámico se calcule sin guardar ningún estado Vencido en la base de datos, y que los cuatro dashboards y los endpoints de historial respondan con datos consistentes respetando el aislamiento de laboratorio para ACT-02 y de usuario para ACT-04.
+Si alguna prueba falla, corrige el error de raíz en el backend o frontend y vuelve a ejecutar la verificación hasta que todos los escenarios pasen. Al terminar, deja la base de datos limpia con los datos del seed, ejecuta npx tsc --noEmit en backend y tanto npx tsc --noEmit como npm run build en frontend para confirmar que ambos compilan sin errores. Entrégame un resumen conciso con una tabla de resultados de cada escenario probado, la lista de errores reales encontrados y corregidos durante la integración, y el estado final de compilación de backend y frontend.
+
+Respuesta cline:
+
