@@ -41,6 +41,26 @@ CREATE TABLE "users" (
     "laboratoryId" INTEGER,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "users_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "equipments" (
+    "id" SERIAL NOT NULL,
+    "codigoInstitucional" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "brand" TEXT NOT NULL,
+    "model" TEXT NOT NULL,
+    "category" TEXT NOT NULL,
+    "description" TEXT,
+    "status" "EquipmentStatus" NOT NULL DEFAULT 'Disponible',
+    "statusReason" TEXT,
+    "laboratoryId" INTEGER NOT NULL,
+    "createdBy" INTEGER,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "equipments_pkey" PRIMARY KEY ("id")
+);
 
 -- CreateTable
 CREATE TABLE "loan_requests" (
@@ -90,6 +110,9 @@ CREATE TABLE "incidents" (
     "resolvedBy" INTEGER,
     "resolvedAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "incidents_pkey" PRIMARY KEY ("id")
+);
 
 -- CreateIndex
 CREATE UNIQUE INDEX "roles_codigo_key" ON "roles"("codigo");
@@ -147,26 +170,3 @@ ALTER TABLE "incidents" ADD CONSTRAINT "incidents_studentId_fkey" FOREIGN KEY ("
 
 -- Índice único parcial para RN-02 / RNF-02: impedir que un mismo equipo tenga más de una aprobación o préstamo activo simultáneo
 CREATE UNIQUE INDEX unique_active_loan_per_equipment ON "loans" ("equipmentId") WHERE status IN ('Reservado', 'EnPrestamo');
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "incidents_pkey" PRIMARY KEY ("id")
-);
-    CONSTRAINT "users_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "equipments" (
-    "id" SERIAL NOT NULL,
-    "codigoInstitucional" TEXT NOT NULL,
-    "name" TEXT NOT NULL,
-    "brand" TEXT NOT NULL,
-    "model" TEXT NOT NULL,
-    "category" TEXT NOT NULL,
-    "description" TEXT,
-    "status" "EquipmentStatus" NOT NULL DEFAULT 'Disponible',
-    "statusReason" TEXT,
-    "laboratoryId" INTEGER NOT NULL,
-    "createdBy" INTEGER,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "equipments_pkey" PRIMARY KEY ("id")
-);
