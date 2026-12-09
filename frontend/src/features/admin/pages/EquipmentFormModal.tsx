@@ -1,0 +1,16 @@
+import React, { useState } from 'react';
+import { Modal } from '@/components/ui/Modal';
+import { equipmentService } from '@/services/equipmentService';
+import type { Equipment, Laboratory } from '@/types/api';
+import { input, button, secondaryButton, apiMessage } from '@/features/shared/Page';
+
+interface Props { equipment: Equipment | null; open: boolean; labs: Laboratory[]; onClose: () => void; onSaved: () => void; }
+const empty = { codigoInstitucional:'', name:'', brand:'', model:'', category:'', description:'', status:'Disponible', statusReason:'', laboratoryId:0 };
+export const EquipmentFormModal: React.FC<Props> = ({ equipment, open, labs, onClose, onSaved }) => {
+  const [form, setForm] = useState<any>(equipment ? { ...equipment } : { ...empty, laboratoryId: labs[0]?.id || 0 }); const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
+  const set = (key: string, value: any) => setForm((f:any) => ({ ...f, [key]: value }));
+  const save = async (e: React.FormEvent) => { e.preventDefault(); setBusy(true); setError(''); try { const body = { ...form, laboratoryId: Number(form.laboratoryId) }; if (equipment) { const { codigoInstitucional, name, brand, model, category, description, laboratoryId } = body; await equipmentService.update(equipment.id, { codigoInstitucional, name, brand, model, category, description, laboratoryId }); } else await equipmentService.create(body); onSaved(); } catch (err) { setError(apiMessage(err)); } finally { setBusy(false); } };
+  const field = (key: string, label: string, required = true) => <label className="block text-sm font-medium">{label}<input required={required} className={`${input} mt-1`} value={form[key] || ''} onChange={e => set(key, e.target.value)} /></label>;
+  return <Modal isOpen={open} onClose={onClose} title={equipment ? 'Editar equipo' : 'Crear equipo'} className="max-w-2xl"><form onSubmit={save} className="grid gap-4 sm:grid-cols-2">{field('codigoInstitucional','Código institucional')}{field('name','Nombre')}{field('brand','Marca')}{field('model','Modelo')}{field('category','Categoría')}<label className="block text-sm font-medium">Laboratorio<select required className={`${input} mt-1`} value={form.laboratoryId} onChange={e => set('laboratoryId', e.target.value)}>{labs.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label><label className="block text-sm font-medium sm:col-span-2">Descripción<textarea required className={`${input} mt-1 min-h-20`} value={form.description} onChange={e => set('description', e.target.value)} /></label><label className="block text-sm font-medium">Estado inicial<select className={`${input} mt-1`} value={form.status} onChange={e => set('status', e.target.value)}><option>Disponible</option><option>EnMantenimiento</option><option>DadoDeBaja</option></select></label>{field('statusReason','Motivo de estado',false)}{error && <p role="alert" className="text-sm text-red-600 sm:col-span-2">{error}</p>}<div className="flex justify-end gap-2 sm:col-span-2"><button type="button" className={secondaryButton} onClick={onClose}>Cancelar</button><button className={button} disabled={busy}>{busy ? 'Guardando...' : 'Guardar equipo'}</button></div></form></Modal>;
+};
+export default EquipmentFormModal;

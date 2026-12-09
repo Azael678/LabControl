@@ -1,0 +1,26 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { equipmentService } from '@/services/equipmentService';
+import { labService } from '@/services/labService';
+import { Modal } from '@/components/ui/Modal';
+import { StatusBadge } from '@/components/ui/StatusBadge';
+import type { Equipment, Laboratory } from '@/types/api';
+import { Page, Loading, ErrorBox, Empty, Panel, input, button, secondaryButton, apiMessage } from '@/features/shared/Page';
+import { EquipmentFormModal } from './EquipmentFormModal';
+
+const AdminEquipments: React.FC = () => {
+  const [rows, setRows] = useState<Equipment[]>([]); const [labs, setLabs] = useState<Laboratory[]>([]); const [loading, setLoading] = useState(true); const [error, setError] = useState('');
+  const [search, setSearch] = useState(''); const [editing, setEditing] = useState<Equipment | null>(null); const [formOpen, setFormOpen] = useState(false); const [statusItem, setStatusItem] = useState<Equipment | null>(null);
+  const [status, setStatus] = useState<'Disponible'|'EnMantenimiento'|'DadoDeBaja'>('Disponible'); const [reason, setReason] = useState(''); const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => { setLoading(true); try { const [e,l] = await Promise.all([equipmentService.list(), labService.list()]); setRows(e); setLabs(l); } catch (e) { setError(apiMessage(e)); } finally { setLoading(false); } }, []);
+  useEffect(() => { load(); }, [load]);
+  const openForm = (e?: Equipment) => { setEditing(e || null); setFormOpen(true); };
+  const changeStatus = async (ev: React.FormEvent) => { ev.preventDefault(); if (!statusItem) return; setBusy(true); setError(''); try { await equipmentService.changeStatus(statusItem.id, { status, statusReason: reason }); setStatusItem(null); setReason(''); await load(); } catch (e) { setError(apiMessage(e)); } finally { setBusy(false); } };
+  const filtered = rows.filter(e => `${e.name} ${e.codigoInstitucional} ${e.category}`.toLowerCase().includes(search.toLowerCase()));
+  return <Page title="Gestión de equipos" subtitle="Catálogo, edición técnica y cambios administrativos de estado.">
+    {error && <ErrorBox message={error} />}<div className="flex flex-col gap-3 sm:flex-row sm:justify-between"><input className={`${input} max-w-md`} placeholder="Buscar por código, nombre o categoría" value={search} onChange={e => setSearch(e.target.value)} /><button className={button} onClick={() => openForm()}>Nuevo equipo</button></div>
+    {loading ? <Loading /> : filtered.length === 0 ? <Empty>No hay equipos para mostrar.</Empty> : <Panel><div className="overflow-x-auto"><table className="w-full min-w-[850px] text-left text-sm"><thead className="bg-gray-50 text-xs uppercase"><tr><th className="p-3">Código</th><th className="p-3">Equipo</th><th className="p-3">Categoría</th><th className="p-3">Laboratorio</th><th className="p-3">Estado</th><th className="p-3">Acciones</th></tr></thead><tbody className="divide-y">{filtered.map(e => <tr key={e.id}><td className="p-3 font-mono">{e.codigoInstitucional}</td><td className="p-3">{e.name}<span className="block text-xs text-gray-500">{e.brand} {e.model}</span></td><td className="p-3">{e.category}</td><td className="p-3">{labs.find(l => l.id === e.laboratoryId)?.name || e.laboratoryId}</td><td className="p-3"><StatusBadge status={e.status} /></td><td className="p-3"><div className="flex gap-2"><button className={secondaryButton} onClick={() => openForm(e)}>Editar</button><button className={secondaryButton} onClick={() => { setStatusItem(e); setStatus(e.status === 'EnMantenimiento' || e.status === 'DadoDeBaja' ? e.status : 'Disponible'); }}>Cambiar estado</button></div></td></tr>)}</tbody></table></div></Panel>}
+    <EquipmentFormModal key={editing?.id || 'new'} equipment={editing} open={formOpen} labs={labs} onClose={() => setFormOpen(false)} onSaved={async () => { setFormOpen(false); await load(); }} />
+    <Modal isOpen={!!statusItem} onClose={() => setStatusItem(null)} title={`Cambiar estado: ${statusItem?.name || ''}`}><form onSubmit={changeStatus} className="space-y-4"><p className="text-xs text-gray-500">La baja lógica está permitida con historial cerrado. El servidor la bloqueará si existe reserva, préstamo activo o incidencia abierta (RN-07).</p><label className="block text-sm font-medium">Nuevo estado<select className={`${input} mt-1`} value={status} onChange={e => setStatus(e.target.value as typeof status)}><option>Disponible</option><option>EnMantenimiento</option><option>DadoDeBaja</option></select></label><label className="block text-sm font-medium">Motivo<textarea className={`${input} mt-1 min-h-20`} value={reason} onChange={e => setReason(e.target.value)} /></label><div className="flex justify-end gap-2"><button type="button" className={secondaryButton} onClick={() => setStatusItem(null)}>Cancelar</button><button className={button} disabled={busy}>{busy ? 'Aplicando...' : 'Aplicar estado'}</button></div></form></Modal>
+  </Page>;
+};
+export default AdminEquipments;

@@ -1,0 +1,19 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { incidentService } from '@/services/incidentService';
+import { Modal } from '@/components/ui/Modal';
+import { StatusBadge } from '@/components/ui/StatusBadge';
+import type { Incident } from '@/types/api';
+import { Page, Loading, ErrorBox, Empty, Panel, dateLabel, input, button, secondaryButton, apiMessage } from './Page';
+
+export const IncidentList: React.FC<{ admin?: boolean; ownOnly?: number }> = ({ admin = false, ownOnly }) => {
+  const [rows, setRows] = useState<Incident[]>([]); const [loading, setLoading] = useState(true); const [error, setError] = useState('');
+  const [selected, setSelected] = useState<Incident | null>(null); const [notes, setNotes] = useState(''); const [status, setStatus] = useState<'Disponible'|'EnMantenimiento'|'DadoDeBaja'>('Disponible'); const [saving, setSaving] = useState(false);
+  const load = useCallback(async () => { setLoading(true); try { const data = await incidentService.list(); setRows(ownOnly ? data.filter(i => i.studentId === ownOnly) : data); } catch (e) { setError(apiMessage(e)); } finally { setLoading(false); } }, [ownOnly]);
+  useEffect(() => { load(); }, [load]);
+  const resolve = async (e: React.FormEvent) => { e.preventDefault(); if (!selected) return; setSaving(true); try { await incidentService.resolve(selected.id, { resolutionNotes: notes, newEquipmentStatus: status }); setSelected(null); setNotes(''); await load(); } catch (err) { setError(apiMessage(err)); } finally { setSaving(false); } };
+  return <Page title={admin ? 'Gestión de incidencias' : ownOnly ? 'Mis incidencias' : 'Incidencias del laboratorio'} subtitle="Reportes de daño y su estado de resolución.">
+    {error && <ErrorBox message={error} />}{loading ? <Loading /> : rows.length === 0 ? <Empty>No hay incidencias registradas.</Empty> : <Panel><div className="overflow-x-auto"><table className="w-full min-w-[700px] text-left text-sm"><thead className="bg-gray-50 text-xs uppercase"><tr><th className="p-3">ID</th><th className="p-3">Equipo</th><th className="p-3">Estudiante</th><th className="p-3">Descripción</th><th className="p-3">Estado</th><th className="p-3">Fecha</th>{admin && <th className="p-3">Acción</th>}</tr></thead><tbody className="divide-y">{rows.map(i => <tr key={i.id}><td className="p-3">#{i.id}</td><td className="p-3">{i.equipment?.name || `Equipo #${i.equipmentId}`}</td><td className="p-3">{i.student?.name || `#${i.studentId}`}</td><td className="p-3">{i.description}</td><td className="p-3"><StatusBadge status={i.status} /></td><td className="p-3">{dateLabel(i.createdAt)}</td>{admin && <td className="p-3">{i.status === 'Abierta' && <button className={button} onClick={() => setSelected(i)}>Resolver</button>}</td>}</tr>)}</tbody></table></div></Panel>}
+    <Modal isOpen={!!selected} onClose={() => setSelected(null)} title={`Resolver incidencia #${selected?.id}`}><form onSubmit={resolve} className="space-y-4"><label className="block text-sm">Notas de resolución<textarea required minLength={1} className={`${input} mt-1 min-h-24`} value={notes} onChange={e => setNotes(e.target.value)} /></label><label className="block text-sm">Nuevo estado del equipo<select className={`${input} mt-1`} value={status} onChange={e => setStatus(e.target.value as typeof status)}><option>Disponible</option><option>EnMantenimiento</option><option>DadoDeBaja</option></select></label><div className="flex justify-end gap-2"><button type="button" className={secondaryButton} onClick={() => setSelected(null)}>Cancelar</button><button className={button} disabled={saving}>{saving ? 'Guardando...' : 'Cerrar incidencia'}</button></div></form></Modal>
+  </Page>;
+};
+export default IncidentList;
