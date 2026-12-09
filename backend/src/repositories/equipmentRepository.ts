@@ -99,6 +99,10 @@ export const equipmentRepository = {
       where: {
         equipmentId,
         status: 'Aprobada',
+        OR: [
+          { loan: { is: null } },
+          { loan: { is: { status: 'Reservado' } } },
+        ],
       },
     });
     if (approvedRequest) return true;

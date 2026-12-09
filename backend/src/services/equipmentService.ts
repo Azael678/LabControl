@@ -32,7 +32,7 @@ export const equipmentService = {
 
     if (user?.role === 'ACT-02') {
       if (!user.laboratoryId || equipment.laboratoryId !== user.laboratoryId) {
-        throw new AppError(404, 'EQUIPMENT_NOT_FOUND', 'Equipo no encontrado');
+        throw new AppError(403, 'FORBIDDEN', 'El equipo no pertenece a su laboratorio asignado');
       }
     }
 

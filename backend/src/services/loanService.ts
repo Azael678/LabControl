@@ -1,11 +1,8 @@
 import { loanRepository } from '../repositories/loanRepository';
 import { loanRequestRepository } from '../repositories/loanRequestRepository';
-import { equipmentRepository } from '../repositories/equipmentRepository';
-import { incidentRepository } from '../repositories/incidentRepository';
 import { rulesEngine } from './rulesEngine';
 import { AppError } from '../utils/AppError';
 import { ExpressUser } from '../types/express';
-import { LoanStatus, RequestStatus, Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 
 export const loanService = {

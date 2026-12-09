@@ -74,6 +74,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     'requests:read_own',
     'requests:cancel_own',
     'incidents:read_own',
+    'history:read_own',
     'dashboard:read_own',
   ],
 };
